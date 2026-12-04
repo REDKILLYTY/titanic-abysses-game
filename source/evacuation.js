@@ -1,6 +1,6 @@
 const evacuationLayouts = {
   titanic: {stations: [-186, -156, -126, -95, 82, 112, 142, 172], y: -77.5, seats: 6},
-  carpathia: {stations: [-144, -113, -78, 70, 103, 134], y: -72.5, seats: 6}
+  carpathia: {stations: [-214, -167, -120, -73, 58, 105, 152, 199, 246, 293], y: -68, seats: 6}
 };
 const passengerCoats = ['#ddb282', '#9bb8a5', '#b7988a', '#94b1c7', '#c6bf96'];
 let lifeboats = [], passengers = [], alarmAt = null;
@@ -166,14 +166,24 @@ function drawLifeboat(boat, point, angle) {
   ctx.save();
   ctx.translate(point.x, point.y);
   ctx.rotate(angle);
+  const carpathia = shipId === 'carpathia';
+  const half = carpathia ? 17 : 11;
   if (boat.state === 'afloat') {
-    line(-15, 1, 15, 1, '#a5e2dc7a', .9);
+    line(-half - 4, 1, half + 4, 1, '#a5e2dc7a', .9);
     const stroke = Math.sin(simTime * 3.2 + boat.index) * 4;
     line(-4, -3, -10 - stroke, 5, '#d2b789', 1.05);
     line(5, -3, 12 + stroke, 5, '#d2b789', 1.05);
   }
-  pathFill([[-11, -4], [11, -4], [8, 2], [-7, 2]], '#ded8b7', '#746752', .9);
-  line(-9, -2, 9, -2, '#fbefc9', 1.1);
+  if (carpathia) {
+    pathFill([[-half, -4], [half, -4], [half - 3, 0], [half - 8, 2], [-half + 5, 2], [-half + 2, 0]], '#d8d1bd', '#625d51', 1);
+    pathFill([[-10, -4], [-7, -7], [8, -7], [11, -4]], '#b6ad98', '#827864', .7);
+    line(-14, -3, 14, -3, '#f4e9d1', 1);
+    line(-13, -.1, 13, -.1, '#8e8169', .65);
+    for (const x of [-9, -4.5, 0, 4.5, 9]) line(x, -3, x + .5, 1, '#9b8c71', .45);
+  } else {
+    pathFill([[-11, -4], [11, -4], [8, 2], [-7, 2]], '#ded8b7', '#746752', .9);
+    line(-9, -2, 9, -2, '#fbefc9', 1.1);
+  }
   for (const [index, passenger] of boat.party.entries()) {
     const x = -7 + index * 2.7;
     rect(x - .7, -6, 1.4, 2.4, '#ed9b57');
@@ -207,8 +217,9 @@ function drawEvacuation() {
     const anchor = davitPoint(boat, body);
     if (!anchor) continue;
     if (boat.state !== 'afloat') {
-      const left = worldPoint(body, boat.x - 9, boat.y - 8);
-      const right = worldPoint(body, boat.x + 9, boat.y - 8);
+      const span = shipId === 'carpathia' ? 14 : 9;
+      const left = worldPoint(body, boat.x - span, boat.y - 8);
+      const right = worldPoint(body, boat.x + span, boat.y - 8);
       const point = boat.position ?? anchor;
       if (boat.state === 'lowering') {
         line(left.x, left.y, point.x - 8, point.y - 4, '#332d2b', 2.2);

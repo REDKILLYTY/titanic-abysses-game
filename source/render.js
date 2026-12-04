@@ -21,7 +21,7 @@ fullHull.lineTo(-269, -31);
 fullHull.quadraticCurveTo(-330, -31, -384, -39);
 fullHull.closePath();
 
-const carpathiaHull = new Path2D('M-384 -39 C-379 -9 -359 20 -328 37 Q-303 55 -270 55 H303 C345 53 365 29 377 -9 L384 -40 Q333 -27 241 -31 H-254 Q-325 -32 -384 -39Z');
+const carpathiaHull = new Path2D('M-384 -39 Q-383 -14 -380 18 L-377 36 Q-375 42 -360 43 H316 Q347 43 366 29 Q379 17 382 -5 L384 -38 Q350 -32 310 -30 H-266 Q-329 -31 -384 -39Z');
 const extraHulls = {
   titanic: new Path2D('M-384 -41 Q-382 -20 -357 -12 Q-345 -9 -345 6 L-351 18 Q-343 28 -335 44 Q-329 54 -311 55 H300 Q344 55 363 39 Q374 29 377 10 L384 -43 Q336 -32 267 -31 H-268 Q-331 -31 -384 -41Z'),
   carpathia: carpathiaHull,
@@ -48,11 +48,11 @@ const deckBlocks = [
 ];
 const funnels = [-141, -51, 39, 129];
 const carpathiaDeck = [
-  [-309, -45, 615, 16, '#4a5451', '#c2b08b'],
-  [-227, -61, 444, 18, '#d1cdb8', '#eee0bf'],
-  [-186, -78, 368, 18, '#d0c8ac', '#ebd8b1'],
-  [-142, -90, 267, 12, '#c7c1a5', '#ebd8b1'],
-  [119, -102, 58, 27, '#e3d9bb', '#f4e4ba']
+  [-318, -45, 636, 15, '#454d4a', '#c9bea4'],
+  [-238, -60, 476, 16, '#d1cdbb', '#eee3cb'],
+  [-184, -77, 368, 17, '#d0c9b5', '#ebdec0'],
+  [-138, -91, 276, 14, '#c9c2ad', '#ebdec0'],
+  [-132, -104, 78, 27, '#ded8c4', '#f4e8cc']
 ];
 
 function rect(x, y, w, h, color) {
@@ -252,6 +252,14 @@ function drawDeckDetails() {
   }
   if (carpathia) {
     for (const [x, y] of [[-277, -166], [-176, -183], [148, -194], [285, -189]]) drawMast(x, y, -39, x > 0);
+    ctx.beginPath();
+    ctx.moveTo(-277, -166);
+    ctx.quadraticCurveTo(-220, -144, -176, -183);
+    ctx.quadraticCurveTo(-20, -145, 148, -194);
+    ctx.quadraticCurveTo(227, -166, 285, -189);
+    ctx.strokeStyle = '#343b3c9c';
+    ctx.lineWidth = .85;
+    ctx.stroke();
     for(const [x,tip] of [[-277,-166],[-176,-183],[148,-194],[285,-189]]){
       line(x,-43,x+12,tip,'#826b4c',2);
       line(x+12,tip,x+32,tip+6,'#ad8d5f',1);
@@ -279,7 +287,18 @@ function drawDeckDetails() {
     }
     drawDeckCraft(x,y,w,h,carpathia);
   }
+  if(carpathia){
+    rect(-134,-109,82,3,'#8e826c');
+    rect(-130,-106,73,6,'#46565b');
+    for(let x=-126;x<-60;x+=8){
+      rect(x,-104.5,4.4,2.7,'#bed1c8');
+      line(x-.7,-106,x-.7,-98,'#bbb49f',.55);
+    }
+    line(-139,-98,-54,-98,'#eee2c5',1.1);
+    rect(-130,-96,73,2,'#90866f');
+  }
   drawLifeboats();
+  if (carpathia) drawCarpathiaDavits();
   for (const x of [-347,-326,271,327]) {
     rect(x-6,-43,12,4,'#807462');
     rect(x-3,-49,6,6,'#4f5150');
@@ -315,7 +334,10 @@ function drawNormalHull() {
   ctx.save();
   ctx.clip(outline);
   const bottomPaint=shipId==='britannic'?'#873f3b':shipId==='carpathia'?'#763b39':'#873f3a';
-  rect(-HALF,-45,LENGTH,104,gradient([[0,'#66727a'],[.08,'#353f49'],[.24,'#1c2630'],[.53,'#0b111a'],[.555,'#11161d'],[.57,'#b26348'],[.78,bottomPaint],[1,'#392831']],-43,58));
+  const hullStops=shipId==='carpathia'
+    ? [[0,'#444a4d'],[.08,'#2a3033'],[.30,'#20262a'],[.78,'#171c20'],[.92,'#151a1e'],[1,'#25272a']]
+    : [[0,'#66727a'],[.08,'#353f49'],[.24,'#1c2630'],[.53,'#0b111a'],[.555,'#11161d'],[.57,'#b26348'],[.78,bottomPaint],[1,'#392831']];
+  rect(-HALF,-45,LENGTH,104,gradient(hullStops,-43,58));
   if (shipId === 'titanic') {
     rect(-HALF, -31, LENGTH, 2.4, '#d8b978');
     rect(-HALF, -28.2, LENGTH, .8, '#9e8251');
@@ -340,6 +362,11 @@ function drawNormalHull() {
     }
   }
   drawHullTexture();
+  if(shipId==='carpathia'){
+    rect(-HALF,32.5,LENGTH,1.35,'#171b1d');
+    rect(-HALF,33.85,LENGTH,9.3,gradient([[0,'#a14234'],[.45,'#c24b39'],[1,'#782d29']],33.85,44));
+    rect(-HALF,42.7,LENGTH,.9,'#d58d70');
+  }
   if(shipId==='britannic'){
     for(const x of [-282,-151,-20,111,242]){
       rect(x-8,-27,16,4.2,'#b3423f');
@@ -350,8 +377,8 @@ function drawNormalHull() {
   ctx.fillStyle='#dbc485';
   ctx.font=shipId==='titanic'||shipId==='britannic'?'bold 8px Georgia, serif':'bold 7px sans-serif';
   ctx.letterSpacing='1px';
-  ctx.fillText(shipId.toUpperCase(),shipId==='carpathia'?307:320,-22);
-  ctx.fillText(shipId.toUpperCase(),-365,-22);
+  if(shipId==='carpathia')ctx.fillText('CARPATHIA',-328,-22);
+  else {ctx.fillText(shipId.toUpperCase(),320,-22);ctx.fillText(shipId.toUpperCase(),-365,-22);}
   ctx.letterSpacing='0px';
   // Anchor chain descends from the hawse pipe to the waterline.
   for(const x of [-354,350]){

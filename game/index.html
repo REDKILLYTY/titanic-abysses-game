@@ -1028,7 +1028,7 @@ function seabedHeight(x) {
 
 const evacuationLayouts = {
   titanic: {stations: [-186, -156, -126, -95, 82, 112, 142, 172], y: -77.5, seats: 6},
-  carpathia: {stations: [-144, -113, -78, 70, 103, 134], y: -72.5, seats: 6}
+  carpathia: {stations: [-214, -167, -120, -73, 58, 105, 152, 199, 246, 293], y: -68, seats: 6}
 };
 const passengerCoats = ['#ddb282', '#9bb8a5', '#b7988a', '#94b1c7', '#c6bf96'];
 let lifeboats = [], passengers = [], alarmAt = null;
@@ -1194,14 +1194,24 @@ function drawLifeboat(boat, point, angle) {
   ctx.save();
   ctx.translate(point.x, point.y);
   ctx.rotate(angle);
+  const carpathia = shipId === 'carpathia';
+  const half = carpathia ? 17 : 11;
   if (boat.state === 'afloat') {
-    line(-15, 1, 15, 1, '#a5e2dc7a', .9);
+    line(-half - 4, 1, half + 4, 1, '#a5e2dc7a', .9);
     const stroke = Math.sin(simTime * 3.2 + boat.index) * 4;
     line(-4, -3, -10 - stroke, 5, '#d2b789', 1.05);
     line(5, -3, 12 + stroke, 5, '#d2b789', 1.05);
   }
-  pathFill([[-11, -4], [11, -4], [8, 2], [-7, 2]], '#ded8b7', '#746752', .9);
-  line(-9, -2, 9, -2, '#fbefc9', 1.1);
+  if (carpathia) {
+    pathFill([[-half, -4], [half, -4], [half - 3, 0], [half - 8, 2], [-half + 5, 2], [-half + 2, 0]], '#d8d1bd', '#625d51', 1);
+    pathFill([[-10, -4], [-7, -7], [8, -7], [11, -4]], '#b6ad98', '#827864', .7);
+    line(-14, -3, 14, -3, '#f4e9d1', 1);
+    line(-13, -.1, 13, -.1, '#8e8169', .65);
+    for (const x of [-9, -4.5, 0, 4.5, 9]) line(x, -3, x + .5, 1, '#9b8c71', .45);
+  } else {
+    pathFill([[-11, -4], [11, -4], [8, 2], [-7, 2]], '#ded8b7', '#746752', .9);
+    line(-9, -2, 9, -2, '#fbefc9', 1.1);
+  }
   for (const [index, passenger] of boat.party.entries()) {
     const x = -7 + index * 2.7;
     rect(x - .7, -6, 1.4, 2.4, '#ed9b57');
@@ -1235,8 +1245,9 @@ function drawEvacuation() {
     const anchor = davitPoint(boat, body);
     if (!anchor) continue;
     if (boat.state !== 'afloat') {
-      const left = worldPoint(body, boat.x - 9, boat.y - 8);
-      const right = worldPoint(body, boat.x + 9, boat.y - 8);
+      const span = shipId === 'carpathia' ? 14 : 9;
+      const left = worldPoint(body, boat.x - span, boat.y - 8);
+      const right = worldPoint(body, boat.x + span, boat.y - 8);
       const point = boat.position ?? anchor;
       if (boat.state === 'lowering') {
         line(left.x, left.y, point.x - 8, point.y - 4, '#332d2b', 2.2);
@@ -1467,7 +1478,7 @@ fullHull.lineTo(-269, -31);
 fullHull.quadraticCurveTo(-330, -31, -384, -39);
 fullHull.closePath();
 
-const carpathiaHull = new Path2D('M-384 -39 C-379 -9 -359 20 -328 37 Q-303 55 -270 55 H303 C345 53 365 29 377 -9 L384 -40 Q333 -27 241 -31 H-254 Q-325 -32 -384 -39Z');
+const carpathiaHull = new Path2D('M-384 -39 Q-383 -14 -380 18 L-377 36 Q-375 42 -360 43 H316 Q347 43 366 29 Q379 17 382 -5 L384 -38 Q350 -32 310 -30 H-266 Q-329 -31 -384 -39Z');
 const extraHulls = {
   titanic: new Path2D('M-384 -41 Q-382 -20 -357 -12 Q-345 -9 -345 6 L-351 18 Q-343 28 -335 44 Q-329 54 -311 55 H300 Q344 55 363 39 Q374 29 377 10 L384 -43 Q336 -32 267 -31 H-268 Q-331 -31 -384 -41Z'),
   carpathia: carpathiaHull,
@@ -1494,11 +1505,11 @@ const deckBlocks = [
 ];
 const funnels = [-141, -51, 39, 129];
 const carpathiaDeck = [
-  [-309, -45, 615, 16, '#4a5451', '#c2b08b'],
-  [-227, -61, 444, 18, '#d1cdb8', '#eee0bf'],
-  [-186, -78, 368, 18, '#d0c8ac', '#ebd8b1'],
-  [-142, -90, 267, 12, '#c7c1a5', '#ebd8b1'],
-  [119, -102, 58, 27, '#e3d9bb', '#f4e4ba']
+  [-318, -45, 636, 15, '#454d4a', '#c9bea4'],
+  [-238, -60, 476, 16, '#d1cdbb', '#eee3cb'],
+  [-184, -77, 368, 17, '#d0c9b5', '#ebdec0'],
+  [-138, -91, 276, 14, '#c9c2ad', '#ebdec0'],
+  [-132, -104, 78, 27, '#ded8c4', '#f4e8cc']
 ];
 
 function rect(x, y, w, h, color) {
@@ -1698,6 +1709,14 @@ function drawDeckDetails() {
   }
   if (carpathia) {
     for (const [x, y] of [[-277, -166], [-176, -183], [148, -194], [285, -189]]) drawMast(x, y, -39, x > 0);
+    ctx.beginPath();
+    ctx.moveTo(-277, -166);
+    ctx.quadraticCurveTo(-220, -144, -176, -183);
+    ctx.quadraticCurveTo(-20, -145, 148, -194);
+    ctx.quadraticCurveTo(227, -166, 285, -189);
+    ctx.strokeStyle = '#343b3c9c';
+    ctx.lineWidth = .85;
+    ctx.stroke();
     for(const [x,tip] of [[-277,-166],[-176,-183],[148,-194],[285,-189]]){
       line(x,-43,x+12,tip,'#826b4c',2);
       line(x+12,tip,x+32,tip+6,'#ad8d5f',1);
@@ -1725,7 +1744,18 @@ function drawDeckDetails() {
     }
     drawDeckCraft(x,y,w,h,carpathia);
   }
+  if(carpathia){
+    rect(-134,-109,82,3,'#8e826c');
+    rect(-130,-106,73,6,'#46565b');
+    for(let x=-126;x<-60;x+=8){
+      rect(x,-104.5,4.4,2.7,'#bed1c8');
+      line(x-.7,-106,x-.7,-98,'#bbb49f',.55);
+    }
+    line(-139,-98,-54,-98,'#eee2c5',1.1);
+    rect(-130,-96,73,2,'#90866f');
+  }
   drawLifeboats();
+  if (carpathia) drawCarpathiaDavits();
   for (const x of [-347,-326,271,327]) {
     rect(x-6,-43,12,4,'#807462');
     rect(x-3,-49,6,6,'#4f5150');
@@ -1761,7 +1791,10 @@ function drawNormalHull() {
   ctx.save();
   ctx.clip(outline);
   const bottomPaint=shipId==='britannic'?'#873f3b':shipId==='carpathia'?'#763b39':'#873f3a';
-  rect(-HALF,-45,LENGTH,104,gradient([[0,'#66727a'],[.08,'#353f49'],[.24,'#1c2630'],[.53,'#0b111a'],[.555,'#11161d'],[.57,'#b26348'],[.78,bottomPaint],[1,'#392831']],-43,58));
+  const hullStops=shipId==='carpathia'
+    ? [[0,'#444a4d'],[.08,'#2a3033'],[.30,'#20262a'],[.78,'#171c20'],[.92,'#151a1e'],[1,'#25272a']]
+    : [[0,'#66727a'],[.08,'#353f49'],[.24,'#1c2630'],[.53,'#0b111a'],[.555,'#11161d'],[.57,'#b26348'],[.78,bottomPaint],[1,'#392831']];
+  rect(-HALF,-45,LENGTH,104,gradient(hullStops,-43,58));
   if (shipId === 'titanic') {
     rect(-HALF, -31, LENGTH, 2.4, '#d8b978');
     rect(-HALF, -28.2, LENGTH, .8, '#9e8251');
@@ -1786,6 +1819,11 @@ function drawNormalHull() {
     }
   }
   drawHullTexture();
+  if(shipId==='carpathia'){
+    rect(-HALF,32.5,LENGTH,1.35,'#171b1d');
+    rect(-HALF,33.85,LENGTH,9.3,gradient([[0,'#a14234'],[.45,'#c24b39'],[1,'#782d29']],33.85,44));
+    rect(-HALF,42.7,LENGTH,.9,'#d58d70');
+  }
   if(shipId==='britannic'){
     for(const x of [-282,-151,-20,111,242]){
       rect(x-8,-27,16,4.2,'#b3423f');
@@ -1796,8 +1834,8 @@ function drawNormalHull() {
   ctx.fillStyle='#dbc485';
   ctx.font=shipId==='titanic'||shipId==='britannic'?'bold 8px Georgia, serif':'bold 7px sans-serif';
   ctx.letterSpacing='1px';
-  ctx.fillText(shipId.toUpperCase(),shipId==='carpathia'?307:320,-22);
-  ctx.fillText(shipId.toUpperCase(),-365,-22);
+  if(shipId==='carpathia')ctx.fillText('CARPATHIA',-328,-22);
+  else {ctx.fillText(shipId.toUpperCase(),320,-22);ctx.fillText(shipId.toUpperCase(),-365,-22);}
   ctx.letterSpacing='0px';
   // Anchor chain descends from the hawse pipe to the waterline.
   for(const x of [-354,350]){
@@ -2310,6 +2348,7 @@ function drawHullTexture() {
   const vessel=shipId;
   const traditional=['titanic','olympic','britannic','carpathia','lusitania','mauretania'].includes(vessel);
   const plateColor=vessel==='britannic'?'#777c714c':'#9eacb140';
+  const plateSpacing=vessel==='carpathia'?46:34;
   for(let row=0;row<8;row++){
     const y=-25+row*10.4;
     line(-382,y,-369,y+1,plateColor,.65);
@@ -2317,7 +2356,7 @@ function drawHullTexture() {
     line(366,y+1,382,y,plateColor,.65);
     line(-382,y+2,382,y+2,'#121b1f26',.48);
     const stagger=row%2?17:0;
-    for(let x=-354+stagger;x<364;x+=34){
+    for(let x=-354+stagger;x<364;x+=plateSpacing){
       line(x,y+2,x,y+10.2,vessel==='britannic'?'#6a71635c':'#090f1680',.7);
       ellipse(x+1.6,y+3,.52,.52,'#d7c8a05b');
       ellipse(x+1.6,y+8.9,.52,.52,'#050b116e');
@@ -2325,7 +2364,8 @@ function drawHullTexture() {
   }
   // Hull openings follow the paint scheme and get smaller towards the fine ends.
   const lamps=lightsWorking()&&lightMode!=='day';
-  for(let row=0;row<(traditional?2:1);row++){
+  const portholeRows=vessel==='carpathia'?1:(traditional?2:1);
+  for(let row=0;row<portholeRows;row++){
     const y=traditional?-12+row*13:-11+row*12;
     for(let x=-333+(row?9:0);x<345;x+=vessel==='carpathia'?19:vessel==='britannic'?16:14.5){
       const taper=Math.abs(x)/384;
@@ -2533,6 +2573,9 @@ function customDeck(){
 }
 
 function drawLifeboats(){
+  // Carpathia boats are rendered from the evacuation stations so each one
+  // can lower away from its own visible davits.
+  if(shipId==='carpathia')return;
   const layouts={
     titanic:[-350,-323,-296,-267,-238,-207,-185,-97,-70,-43,-16,11,166,193,220,247,276,305,333,355],
     olympic:[-351,-323,-295,-267,-239,-211,-185,-98,-70,-42,-14,14,168,196,224,252,280,308,334,355],
@@ -2561,6 +2604,25 @@ function drawLifeboats(){
   for(const x of xs.filter((_,i)=>i%2===0)){
     line(x-11,baseY-1,x-14,baseY+8,'#827765',.68);
     line(x+11,baseY-1,x+14,baseY+8,'#827765',.68);
+  }
+}
+
+function drawCarpathiaDavits(){
+  const {stations,y}=evacuationLayouts.carpathia;
+  for(const x of stations){
+    for(const side of [-1,1]){
+      const footX=x+side*12,headX=x+side*18;
+      const footY=y+18,headY=y-18;
+      ctx.beginPath();
+      ctx.moveTo(footX,footY);
+      ctx.quadraticCurveTo(footX+side*3,y+4,headX,headY);
+      ctx.lineTo(headX+side*2.2,headY+1.8);
+      ctx.strokeStyle='#4d463a';ctx.lineWidth=2.15;ctx.stroke();
+      line(footX+side*.7,footY-2,headX+side*.5,headY+3,'#d8c49b',.72);
+      line(footX,footY-1,x+side*5,y+3,'#80725a',.8);
+      rect(footX-2.5,footY-1,5,2.4,'#605b4e');
+      ellipse(headX,headY,1.7,1.7,'#cdbb93');
+    }
   }
 }
 
@@ -2656,7 +2718,8 @@ function drawOverhead(){
       ellipse(x-2,-2,size*.63,size*.36,'#384144');
       line(x-size*.54,0,x+size*.54,0,'#8e918b82',.55);
     }
-    for(const x of [-p.mast,p.mast]){
+    const mastXs=shipId==='carpathia'?[-277,-176,148,285]:[-p.mast,p.mast];
+    for(const x of mastXs){
       ellipse(x,0,4,4,'#69583e');line(x,-p.beam*.63,x,p.beam*.63,'#b29d77',1.25);
       for(const side of [-1,1])line(x,side*p.beam*.63,x+(x<0?22:-22),side*p.beam*.85,'#bac0b480',.7);
     }
@@ -2673,6 +2736,12 @@ function drawOverhead(){
     for(const b of lifeboats){
       if(b.state==='ready'&&deckBody(b.x)===body){
         const x=b.x,side=b.index%2?1:-1,y=side*(p.beam-5);
+        if(shipId==='carpathia'){
+          line(x-18,y-side*4,x-13,y,'#b6a17b',1.1);
+          line(x+18,y-side*4,x+13,y,'#b6a17b',1.1);
+          ellipse(x-13,y,1.8,1.6,'#d7c6a1');
+          ellipse(x+13,y,1.8,1.6,'#d7c6a1');
+        }
         ellipse(x,y,10,3.8,'#f1e2c6');ellipse(x,y,7.4,2.35,'#aa8c65');
         line(x-7,y-1.4,x+7,y-1.4,'#f6ead3',.65);
       }

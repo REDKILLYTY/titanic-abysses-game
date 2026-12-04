@@ -13,6 +13,7 @@ Le jeu ne nécessite aucun compte, serveur ou fichier externe pour fonctionner. 
 ## Contenu
 
 - 8 navires : Titanic, Britannic, Olympic, Carpathia, Lusitania, Mauretania, Normandie et Queen Mary.
+- Carpathia redessiné selon le modèle 1912 fourni : silhouette plus fine, passerelle à l’avant, cheminée rouge, quatre mâts et dix canots visibles sur leurs bossoirs animés.
 - 34 outils regroupés par coque, mer, eau, réparation, systèmes et sauvetage.
 - Vues extérieure, coupe et dessus.
 - Inondation des compartiments, passages au-dessus des cloisons, gîte, rupture de coque, pannes, incendie, pompes, canots et passagers.
@@ -23,6 +24,7 @@ Le jeu ne nécessite aucun compte, serveur ou fichier externe pour fonctionner. 
 Les détails visuels ont été comparés à des documents historiques issus de collections publiques :
 
 - [Photographie du Titanic en mer — Library of Congress](https://www.loc.gov/pictures/item/96503908/)
+- [Photographie du Carpathia à quai en 1912 — Library of Congress](https://www.loc.gov/item/2001704337/)
 - [Plan du pont de première classe — Royal Museums Greenwich](https://www.rmg.co.uk/collections/archive/rmgc-object-484148)
 - [Guide d’images Titanic du National Maritime Museum](https://www.rmg.co.uk/collections/research-guides/research-guide-d3-rms-titanic-images-artefacts-national-maritime-museum)
 

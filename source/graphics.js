@@ -209,6 +209,7 @@ function drawHullTexture() {
   const vessel=shipId;
   const traditional=['titanic','olympic','britannic','carpathia','lusitania','mauretania'].includes(vessel);
   const plateColor=vessel==='britannic'?'#777c714c':'#9eacb140';
+  const plateSpacing=vessel==='carpathia'?46:34;
   for(let row=0;row<8;row++){
     const y=-25+row*10.4;
     line(-382,y,-369,y+1,plateColor,.65);
@@ -216,7 +217,7 @@ function drawHullTexture() {
     line(366,y+1,382,y,plateColor,.65);
     line(-382,y+2,382,y+2,'#121b1f26',.48);
     const stagger=row%2?17:0;
-    for(let x=-354+stagger;x<364;x+=34){
+    for(let x=-354+stagger;x<364;x+=plateSpacing){
       line(x,y+2,x,y+10.2,vessel==='britannic'?'#6a71635c':'#090f1680',.7);
       ellipse(x+1.6,y+3,.52,.52,'#d7c8a05b');
       ellipse(x+1.6,y+8.9,.52,.52,'#050b116e');
@@ -224,7 +225,8 @@ function drawHullTexture() {
   }
   // Hull openings follow the paint scheme and get smaller towards the fine ends.
   const lamps=lightsWorking()&&lightMode!=='day';
-  for(let row=0;row<(traditional?2:1);row++){
+  const portholeRows=vessel==='carpathia'?1:(traditional?2:1);
+  for(let row=0;row<portholeRows;row++){
     const y=traditional?-12+row*13:-11+row*12;
     for(let x=-333+(row?9:0);x<345;x+=vessel==='carpathia'?19:vessel==='britannic'?16:14.5){
       const taper=Math.abs(x)/384;

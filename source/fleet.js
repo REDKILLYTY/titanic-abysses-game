@@ -143,6 +143,9 @@ function customDeck(){
 }
 
 function drawLifeboats(){
+  // Carpathia boats are rendered from the evacuation stations so each one
+  // can lower away from its own visible davits.
+  if(shipId==='carpathia')return;
   const layouts={
     titanic:[-350,-323,-296,-267,-238,-207,-185,-97,-70,-43,-16,11,166,193,220,247,276,305,333,355],
     olympic:[-351,-323,-295,-267,-239,-211,-185,-98,-70,-42,-14,14,168,196,224,252,280,308,334,355],
@@ -171,6 +174,25 @@ function drawLifeboats(){
   for(const x of xs.filter((_,i)=>i%2===0)){
     line(x-11,baseY-1,x-14,baseY+8,'#827765',.68);
     line(x+11,baseY-1,x+14,baseY+8,'#827765',.68);
+  }
+}
+
+function drawCarpathiaDavits(){
+  const {stations,y}=evacuationLayouts.carpathia;
+  for(const x of stations){
+    for(const side of [-1,1]){
+      const footX=x+side*12,headX=x+side*18;
+      const footY=y+18,headY=y-18;
+      ctx.beginPath();
+      ctx.moveTo(footX,footY);
+      ctx.quadraticCurveTo(footX+side*3,y+4,headX,headY);
+      ctx.lineTo(headX+side*2.2,headY+1.8);
+      ctx.strokeStyle='#4d463a';ctx.lineWidth=2.15;ctx.stroke();
+      line(footX+side*.7,footY-2,headX+side*.5,headY+3,'#d8c49b',.72);
+      line(footX,footY-1,x+side*5,y+3,'#80725a',.8);
+      rect(footX-2.5,footY-1,5,2.4,'#605b4e');
+      ellipse(headX,headY,1.7,1.7,'#cdbb93');
+    }
   }
 }
 
@@ -266,7 +288,8 @@ function drawOverhead(){
       ellipse(x-2,-2,size*.63,size*.36,'#384144');
       line(x-size*.54,0,x+size*.54,0,'#8e918b82',.55);
     }
-    for(const x of [-p.mast,p.mast]){
+    const mastXs=shipId==='carpathia'?[-277,-176,148,285]:[-p.mast,p.mast];
+    for(const x of mastXs){
       ellipse(x,0,4,4,'#69583e');line(x,-p.beam*.63,x,p.beam*.63,'#b29d77',1.25);
       for(const side of [-1,1])line(x,side*p.beam*.63,x+(x<0?22:-22),side*p.beam*.85,'#bac0b480',.7);
     }
@@ -283,6 +306,12 @@ function drawOverhead(){
     for(const b of lifeboats){
       if(b.state==='ready'&&deckBody(b.x)===body){
         const x=b.x,side=b.index%2?1:-1,y=side*(p.beam-5);
+        if(shipId==='carpathia'){
+          line(x-18,y-side*4,x-13,y,'#b6a17b',1.1);
+          line(x+18,y-side*4,x+13,y,'#b6a17b',1.1);
+          ellipse(x-13,y,1.8,1.6,'#d7c6a1');
+          ellipse(x+13,y,1.8,1.6,'#d7c6a1');
+        }
         ellipse(x,y,10,3.8,'#f1e2c6');ellipse(x,y,7.4,2.35,'#aa8c65');
         line(x-7,y-1.4,x+7,y-1.4,'#f6ead3',.65);
       }
