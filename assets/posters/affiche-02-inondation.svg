@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350" role="img" aria-labelledby="title desc">
+<title id="title">Titanic · Abysses — L’eau trouve son chemin</title><desc id="desc">Affiche de coupe montrant la coque et les compartiments du paquebot remplis par l’eau.</desc>
+<defs><linearGradient id="shade" x2="0" y2="1"><stop offset="0" stop-color="#06111b" stop-opacity=".5"/><stop offset=".42" stop-color="#06111b" stop-opacity="0"/><stop offset="1" stop-color="#06111b" stop-opacity=".96"/></linearGradient><linearGradient id="gold" x2="0" y2="1"><stop stop-color="#f3d9a1"/><stop offset="1" stop-color="#c49d5b"/></linearGradient></defs>
+<image href="affiche-02-inondation.png" width="1080" height="1350" preserveAspectRatio="xMidYMid slice"/><rect width="1080" height="1350" fill="url(#shade)"/>
+<rect x="72" y="72" width="936" height="1206" rx="8" fill="none" stroke="#7dc7d4" stroke-opacity=".64" stroke-width="2"/><path d="M83 250h30m-15-15v30M997 250h-30m15-15v30" stroke="#9bdeea" stroke-width="2"/>
+<text x="540" y="142" text-anchor="middle" fill="#a8dce2" font-family="Arial,sans-serif" font-size="22" letter-spacing="8">PRESSION · CLOISONS · VOIES D’EAU</text>
+<text x="540" y="1064" text-anchor="middle" fill="url(#gold)" font-family="Georgia,serif" font-size="66" letter-spacing="2">L’eau trouve son chemin</text><text x="540" y="1132" text-anchor="middle" fill="#f7f0dc" font-family="Georgia,serif" font-size="40">Chaque brèche change le destin du navire.</text>
+<path d="M270 1168h540" stroke="#6fc1d0" stroke-width="2"/><text x="540" y="1222" text-anchor="middle" fill="#d7edf0" font-family="Arial,sans-serif" font-size="20" letter-spacing="3">34 OUTILS · FLOTTES · ÉVACUATION</text><text x="540" y="1266" text-anchor="middle" fill="#a4bbc2" font-family="Arial,sans-serif" font-size="17" letter-spacing="5">TITANIC · ABYSSES</text>
+</svg>

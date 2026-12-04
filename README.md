@@ -1,0 +1,33 @@
+# Titanic · Abysses
+
+Un bac à sable naval en 2D, jouable directement dans le navigateur. Choisis un paquebot, observe ses compartiments et expérimente avec les brèches, les pompes, les cloisons étanches, la météo, les systèmes du navire et l’évacuation.
+
+## Jouer
+
+- Site : ouvrir `index.html` après publication GitHub Pages.
+- Jeu : ouvrir `game/index.html`.
+- Version hors ligne : `downloads/Titanic-Abysses-Experimental.html`.
+
+Le jeu ne nécessite aucun compte, serveur ou fichier externe pour fonctionner. La publication est faite avec GitHub Actions et le contenu du dépôt est envoyé comme site statique.
+
+## Contenu
+
+- 8 navires : Titanic, Britannic, Olympic, Carpathia, Lusitania, Mauretania, Normandie et Queen Mary.
+- 34 outils regroupés par coque, mer, eau, réparation, systèmes et sauvetage.
+- Vues extérieure, coupe et dessus.
+- Inondation des compartiments, passages au-dessus des cloisons, gîte, rupture de coque, pannes, incendie, pompes, canots et passagers.
+- Trois affiches en SVG et PNG dans `assets/posters/`.
+
+## Références
+
+Les détails visuels ont été comparés à des documents historiques issus de collections publiques :
+
+- [Photographie du Titanic en mer — Library of Congress](https://www.loc.gov/pictures/item/96503908/)
+- [Plan du pont de première classe — Royal Museums Greenwich](https://www.rmg.co.uk/collections/archive/rmgc-object-484148)
+- [Guide d’images Titanic du National Maritime Museum](https://www.rmg.co.uk/collections/research-guides/research-guide-d3-rms-titanic-images-artefacts-national-maritime-museum)
+
+Les navires et leur naufrage sont représentés par des illustrations 2D originales. La physique est une simulation de jeu et ne remplace pas un modèle d’architecture navale.
+
+## Publication
+
+Le workflow `.github/workflows/pages.yml` publie automatiquement le site à chaque mise à jour de la branche `main`. Dans le dépôt GitHub, choisir **Settings → Pages → Source: GitHub Actions** si cette source n’est pas encore sélectionnée.

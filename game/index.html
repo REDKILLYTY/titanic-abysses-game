@@ -1,0 +1,3035 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#091620">
+<meta name="description" content="Titanic · Abysses, un bac à sable naval 2D jouable dans le navigateur.">
+<title>Titanic · Abysses — Expérimental</title>
+<style>
+:root {
+  color-scheme: dark;
+  font: 100% 'Segoe UI', system-ui, sans-serif;
+  color: #e8f0f3;
+  background: #09131b;
+  --surface: #12222e;
+  --panel: #0f1d27;
+  --input: #182c39;
+  --line: #2a4352;
+  --muted: #a2b6c3;
+  --aqua: #91edee;
+  --orange: #ffca8e;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { min-width: 300px; margin: 0; background: radial-gradient(ellipse at 20% 0%, #19303c 0%, #0a151e 65%); }
+button, input, select { font: inherit; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:disabled { cursor: default; opacity: .45; }
+:where(button, input, select, canvas):focus-visible { outline: 2px solid var(--aqua); outline-offset: 2px; }
+[data-icon] { display: inline-grid; flex: none; place-items: center; }
+[data-icon] > canvas { display: block; width: 18px; height: 18px; }
+h1, h2, h3, p { margin: 0; }
+.topbar { display: flex; justify-content: space-between; align-items: center; width: min(100%, 1720px); margin: auto; padding: 15px 28px; gap: 12px; }
+.brand, .header-actions { display: flex; align-items: center; gap: 10px; }
+.brand-mark { width: 42px; height: 42px; background: #a4f1ee; color: #14313b; border-radius: 12px 12px 12px 3px; box-shadow: 0 0 24px #4bb9be42; }
+.brand-mark > canvas { width: 26px; height: 26px; }
+h1 { font-family: Bahnschrift,'Arial Narrow','Segoe UI',sans-serif; font-size: clamp(1.4rem,2.5vw,1.82rem); line-height: 1; font-weight: 800; letter-spacing: .035em; white-space: nowrap; }
+.title-secondary { color: var(--aqua); font-weight: 510; }
+.eyebrow { color: #a9c0cd; font-size: .70rem; margin-top: 3px; letter-spacing: .08em; }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 35px; padding: 0 10px; border: 1px solid var(--line); border-radius: 7px; color: #e1edf3; background: var(--input); font-size: .79rem; font-weight: 680; line-height: 1; white-space: nowrap; }
+.button:hover:not(:disabled) { border-color: #648495; background: #254151; }
+.button:active:not(:disabled) { transform: translateY(1px); }
+.utility { padding: 0; width: 35px; color: #c0d5df; }
+.reset { border-color: #456777; color: #cbeffa; }
+.workspace { width: min(100%,1720px); margin: auto; padding: 0 28px 22px; display: grid; grid-template-columns: minmax(0,1fr) 322px; gap: 14px; align-items: start; }
+.workbench, .viewer { overflow: hidden; border: 1px solid var(--line); border-radius: 13px; background: var(--panel); box-shadow: 0 12px 34px #02081058; }
+.workbench { grid-column: 2; grid-row: 1; padding: 13px; }
+.viewer { grid-column: 1; grid-row: 1; }
+.workbench-title { display: flex; justify-content: space-between; align-items: center; color: #bbd0db; margin: 0 2px 9px; }
+.workbench-title h2 { font-size: 1rem; color: #e9f1f4; }
+.ship-picker, .panel-tabs { display: grid; gap: 5px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.ship-picker .button { padding: 0 5px; height: 39px; }
+.ship-picker [aria-pressed=true] { color: var(--aqua); border-color: #69bfc4; background: #174048; }
+.scenario-box { margin: 12px 0 14px; }
+.scenario-box label { display: block; margin-bottom: 5px; font-size: .78rem; color: #bfd1dc; }
+.scenario-box > div { display: flex; gap: 6px; }
+.scenario-box select { flex: 1; min-width: 0; }
+select { min-height: 35px; padding: 4px 25px 4px 8px; border: 1px solid var(--line); border-radius: 7px; color: #e2edf4; font-size: .79rem; appearance: none; background: linear-gradient(45deg,transparent 50%,#a8c0ce 50%) right 12px center / 5px 5px no-repeat, linear-gradient(135deg,#a8c0ce 50%,transparent 50%) right 7px center / 5px 5px no-repeat, var(--input); }
+.scenario-box .scenario, .pause { color: #0d3039; background: var(--aqua); border-color: var(--aqua); }
+.scenario-box .scenario:hover, .pause:hover:not(:disabled) { background: #c7f8f6; border-color: #c7f8f6; }
+.panel-tabs { grid-template-columns: repeat(3,minmax(0,1fr)); margin-bottom: 10px; padding: 3px; border: 1px solid var(--line); border-radius: 8px; background: #0a151d; }
+.panel-tabs .button { min-height: 34px; border: 0; background: transparent; color: var(--muted); padding: 0 4px; }
+.panel-tabs .button[aria-pressed=true] { background: #244452; color: #baf3f4; box-shadow: inset 0 -2px #70c9ce; }
+.tool-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+.tool { min-width: 0; min-height: 60px; display: grid; grid-template-columns: 31px 1fr; gap: 6px; align-items: center; position: relative; padding: 5px 7px; border: 1px solid var(--line); border-radius: 8px; background: #152734; text-align: left; color: #e8f1f5; }
+.tool:hover, .tool[aria-pressed=true] { background: #1c3b46; border-color: #5e9eaa; }
+.tool[aria-pressed=true] { box-shadow: inset 2px 0 var(--aqua); }
+.tool-icon, .metric-icon { width: 30px; height: 30px; color: #a9d2dd; background: #213c4b; border-radius: 7px; }
+.tool[aria-pressed=true] .tool-icon { background: #8fdfdf; color: #143843; }
+.tool-name { display: block; font-size: .79rem; font-weight: 740; line-height: 1.13; }
+.tool-desc { display: block; margin-top: 3px; color: var(--muted); font-size: .64rem; line-height: 1.15; }
+.tool kbd { position: absolute; top: 3px; right: 4px; padding: 0 2px; min-height: 12px; font-size: .58rem; }
+kbd { display: inline-grid; min-width: 16px; min-height: 19px; padding: 0 4px; place-items: center; border: 1px solid #426474; border-radius: 3px; color: #c4dce5; font: 650 .72rem ui-monospace,monospace; }
+.brush { display: grid; border-top: 1px solid var(--line); margin-top: 10px; padding: 9px 2px 0; }
+.brush label { display: flex; justify-content: space-between; font-size: .78rem; color: #c1d5df; }
+.brush output { color: var(--aqua); font: 650 .79rem ui-monospace,monospace; }
+.brush input { width: 100%; height: 18px; margin: 6px 0 0; accent-color: var(--aqua); }
+.side-pane h3 { color: #d0e3eb; margin: 12px 0 6px; font-size: .78rem; }
+.control-row { display: grid; grid-template-columns: 1fr 1.22fr; gap: 6px; align-items: center; margin: 5px 0; font-size: .77rem; color: #b8ceda; }
+.switch-list { display: grid; gap: 5px; margin: 7px 0; }
+.switch-list label { display: flex; align-items: center; gap: 6px; min-height: 33px; padding: 3px 7px; border: 1px solid var(--line); border-radius: 6px; background: #142733; font-size: .75rem; }
+.switch-list input { accent-color: var(--aqua); }
+.bridge-power { display: flex; justify-content: space-between; color: var(--aqua); font-size: .74rem; padding: 7px 0 2px; }
+.log-pane ol { list-style: none; margin: 3px 0 1px; padding: 0; max-height: 410px; overflow: auto; }
+.log-pane li { display: grid; grid-template-columns: 40px 1fr; gap: 3px; border-bottom: 1px solid var(--line); padding: 8px 0; font-size: .77rem; line-height: 1.34; }
+.log-pane time { font: .70rem ui-monospace,monospace; color: var(--aqua); padding-top: 2px; }
+.stage { position: relative; height: clamp(390px, calc(100dvh - 272px), 840px); isolation: isolate; background: #102c40; }
+.stage > canvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+.stage > canvas:focus-visible { outline-offset: -4px; }
+.scene-top, .scene-bottom { position: absolute; left: 17px; right: 17px; display: flex; justify-content: space-between; align-items: start; gap: 8px; pointer-events: none; }
+.scene-top { top: 15px; }
+.scene-bottom { bottom: 12px; align-items: end; }
+.ship-tag { text-shadow: 0 2px 16px #020c16, 0 1px 5px #020d18; }
+.ship-meta { color: #bde8ea; font-weight: 680; font-size: .68rem; letter-spacing: .19em; text-transform: uppercase; margin-bottom: 4px; }
+.ship-title { font: 500 clamp(1.5rem,3.5vw,3.2rem)/1.03 Georgia,serif; letter-spacing: -.025em; white-space: nowrap; }
+.scene-state { display: grid; gap: 5px; justify-items: end; }
+.ship-status, #scene-weather, .scene-hint, .view-actions { border: 1px solid #9bd4e242; background: #0b1a26dd; border-radius: 7px; }
+.ship-status { display: flex; align-items: center; gap: 6px; color: #b6f1b9; padding: 5px 8px; font-size: .75rem; font-weight: 720; white-space: nowrap; }
+.ship-status[data-level=warning] { color: var(--orange); }
+.ship-status[data-level=sunk] { color: var(--aqua); }
+.ship-status i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+#scene-weather { color: #c3dce8; padding: 4px 7px; font-size: .68rem; white-space: nowrap; }
+.scene-hint { display: flex; align-items: center; gap: 6px; padding: 5px 8px; min-height: 33px; font-size: .73rem; color: #daedf3; line-height: 1.23; }
+.scene-hint [data-icon] { color: var(--aqua); }
+.scene-hint canvas { width: 15px; height: 15px; }
+.view-actions { display: flex; align-items: center; padding: 2px; pointer-events: auto; }
+.view-actions output { min-width: 40px; text-align: center; font: 650 .71rem ui-monospace,monospace; white-space: nowrap; }
+.view-button { width: 33px; min-height: 33px; padding: 0; }
+.view-actions .view-button { min-height: 29px; width: 28px; background: transparent; border-color: transparent; }
+.view-actions .view-button[aria-pressed=true] { color: var(--aqua); background: #214b52; }
+.view-actions .full-button { border-left-color: var(--line); }
+#stage:fullscreen { width: 100%; height: 100%; }
+.telemetry { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); border-block: 1px solid var(--line); background: #0c1822; }
+.metric { display: flex; gap: 8px; align-items: center; min-width: 0; padding: 9px 10px; }
+.metric + .metric { border-left: 1px solid var(--line); }
+.metric-label { display: block; color: #a9bdc9; font-size: .72rem; }
+.metric strong { display: block; white-space: nowrap; font: 710 .99rem ui-monospace,monospace; margin-top: 2px; }
+.metric small { color: #b3cbd7; font-size: .67rem; }
+.metric-track { flex: 1; max-width: 50px; min-width: 6px; height: 3px; align-self: end; margin-bottom: 5px; background: #324b58; border-radius: 4px; overflow: hidden; }
+.metric-track i { display: block; width: 0; height: 100%; background: var(--aqua); }
+#load-bar { background: var(--orange); }
+.evacuation { display: flex; align-items: center; gap: 13px; padding: 7px 10px; border-bottom: 1px solid var(--line); background: linear-gradient(90deg,#24282433,#182935); }
+.evac-label { min-width: 118px; display: flex; align-items: center; gap: 7px; }
+.evac-label strong, #evac-status { display: block; }
+.evac-label strong { font-size: .81rem; }
+#evac-status { color: var(--muted); font-size: .69rem; }
+.evac-counts { display: flex; flex: 1; flex-wrap: wrap; gap: 4px 13px; color: #c0cdd3; font-size: .75rem; }
+.evac-counts strong { color: var(--orange); font: 680 .80rem ui-monospace,monospace; }
+#launch-boat { min-height: 34px; color: #2d2219; border-color: #ffca8e; background: #ffca8e; }
+#launch-boat:hover:not(:disabled) { background: #ffe0b6; }
+.transport, .transport-group, .speeds, .view-modes { display: flex; align-items: center; gap: 6px; }
+.transport { justify-content: space-between; min-height: 46px; padding: 6px 10px; }
+.pause { width: 37px; min-height: 32px; padding: 0; }
+.divider { width: 1px; height: 21px; background: var(--line); }
+.speeds, .view-modes { gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 7px; background: #0c1820; }
+.speed, .cutaway { min-height: 27px; padding: 0 6px; border: 0; border-radius: 4px; background: transparent; font-size: .75rem; }
+.speed[aria-pressed=true], .cutaway[aria-pressed=true] { color: var(--aqua); background: #224451; }
+.compartment-panel { border-top: 1px solid #3a6270; padding: 6px 10px; background: #11242e; }
+.compartment-head { display: flex; justify-content: space-between; gap: 5px; color: #abc6d2; font-size: .70rem; padding-bottom: 4px; }
+.compartment-head strong { color: #e2eef1; }
+.compartment-strip { display: flex; gap: 3px; }
+.compartment-cell { flex: 1; min-width: 0; padding: 3px 0; border: 1px solid #45687b; border-radius: 4px; color: #e0f5f7; background: linear-gradient(0deg,#358ea4 0 var(--fill,0%),#152b39 var(--fill,0%) 100%); font: 660 .67rem ui-monospace,monospace; }
+.compartment-cell[data-damaged=true] { border-top-color: var(--orange); }
+.compartment-cell[aria-pressed=true] { border-color: var(--aqua); color: var(--aqua); box-shadow: 0 0 7px #78e7ee54; }
+.inspection { display: block; color: #b8ced7; font-size: .71rem; margin-top: 4px; }
+dialog { max-height: 90dvh; width: min(505px,calc(100% - 22px)); border: 1px solid #4e788a; padding: 19px; border-radius: 11px; background: #132532; color: #e6f1f3; box-shadow: 0 22px 90px #000a; }
+dialog::backdrop { background: #030a10bd; }
+.dialog-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; }
+.dialog-head h2 { font: 500 1.6rem Georgia,serif; }
+dialog p:not(.eyebrow) { margin: 9px 0; color: #c1d7e1; font-size: .88rem; line-height: 1.5; }
+dialog h3 { font-size: .91rem; margin-top: 13px; }
+dialog dl { display: grid; gap: 5px; margin: 7px 0 0; }
+dialog dl div { display: grid; grid-template-columns: 109px 1fr; align-items: center; font-size: .82rem; }
+dialog dd { margin: 0; }
+@media (min-width: 841px) and (min-height: 770px) { .viewer:has(#compartment-panel:not([hidden])) .stage:not(:fullscreen) { height: clamp(370px,calc(100dvh - 335px),840px); } }
+@media (max-width: 1175px) { .workspace { grid-template-columns: minmax(0,1fr) 285px; } .metric-track { display: none; } .metric { padding-inline: 6px; gap: 5px; } }
+@media (max-width: 840px) {
+  .topbar { padding: 10px 11px; } .workspace { padding: 0 9px 12px; grid-template-columns: 1fr; gap: 9px; }
+  .viewer { grid-column: 1; grid-row: 1; } .workbench { grid-column: 1; grid-row: 2; }
+  .stage { height: clamp(280px,52dvh,530px); } .tool-list { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (max-width: 470px) {
+  .topbar, .header-actions, .brand { gap: 5px; } .brand-mark { width: 35px; height: 35px; } .brand-mark > canvas { width: 21px; height: 21px; } h1 { font-size: 1.19rem; } .eyebrow { font-size: .63rem; }
+  .reset { width: 33px; padding: 0; } .reset > span:last-child { display: none; } .header-actions .utility { width: 32px; }
+  .scene-top, .scene-bottom { left: 7px; right: 7px; } .scene-top { top: 9px; } .scene-bottom { bottom: 8px; }
+  .ship-meta { font-size: .58rem; } .ship-status { font-size: .64rem; } #scene-weather { font-size: .58rem; }
+  .view-actions .view-button { width: 23px; } .view-actions output { min-width: 32px; font-size: .64rem; }
+  .metric { min-height: 45px; justify-content: center; text-align: center; } .metric .metric-icon, .evac-label .metric-icon { display: none; }
+  .metric-label { font-size: .59rem; line-height: 1.05; } .metric strong { font-size: .76rem; } .metric small { font-size: .57rem; }
+  .evacuation { gap: 5px; padding-inline: 6px; } .evac-label { min-width: 0; flex: 1; } .evac-counts { flex: none; flex-direction: column; gap: 2px; font-size: .64rem; } .evac-counts strong { font-size: .70rem; }
+  #launch-boat { padding-inline: 5px; font-size: .65rem; } #launch-boat > span { display: none; }
+  .transport { padding-inline: 5px; gap: 3px; } .transport-group { gap: 3px; } .speed, .cutaway { font-size: .66rem; padding-inline: 4px; } .cutaway > span[data-icon] { display: none; }
+  .compartment-strip { gap: 2px; } .compartment-cell { font-size: .57rem; } .compartment-panel { padding-inline: 5px; }
+  .tool-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+
+#fleet{width:100%} .control-row:has(#fleet){grid-template-columns:auto 1fr} @media(max-width:480px){.transport{flex-wrap:wrap}.view-modes{margin-left:auto}}
+.workspace { display:block;position:relative;max-width:none;padding:0 12px 12px; }
+.topbar { max-width:none;padding-inline:18px; }
+.workbench {position:absolute;z-index:6;right:18px;top:6px;width:min(330px,calc(100% - 36px));max-height:70dvh;overflow:auto;background:#152633;box-shadow:0 12px 52px #07101988;}
+.viewer {border-radius:8px;}
+.stage {height:clamp(330px,calc(100dvh - 300px),900px);}
+.console {display:flex;align-items:center;justify-content:center;gap:clamp(14px,4vw,65px);padding:8px 18px;color:#e4d7ad;background:repeating-linear-gradient(0deg,#ffffff06 0 1px,transparent 1px 4px),linear-gradient(#505659,#343c40 48%,#292f32);border-block:3px ridge #898477;}
+.instruments,.console-switches {display:flex;align-items:center;gap:clamp(9px,2vw,32px);}
+.instrument {position:relative;width:76px;text-align:center;}
+.instrument b,.instrument output {display:block;font:600 10px/1.2 ui-monospace,monospace;}
+.instrument output {position:absolute;top:24px;left:0;width:100%;color:#fbebbb;pointer-events:none;}
+.dial {margin:0 auto 3px;width:62px;height:41px;position:relative;overflow:hidden;border-radius:40px 40px 8px 8px;border:2px solid #b8a575;background:radial-gradient(circle at 50% 91%,#21292a 0 59%,transparent 60%),repeating-conic-gradient(from -90deg at 50% 91%,#c4bd9e 0 1.4deg,#242b2c 2deg 15deg);box-shadow:0 2px 3px #101619;}
+.dial i {position:absolute;left:calc(50% - 1px);bottom:5px;width:2px;height:26px;background:#f09567;transform-origin:50% 100%;transform:rotate(var(--needle,0deg));}
+.lever,.whistle {border:1px solid #9a967e;border-radius:5px;min-height:43px;padding:5px 10px;color:#f2e9d6;background:#273034;box-shadow:inset 0 1px 1px #fff2,0 2px 3px #131819;font:600 12px/1.2 system-ui;cursor:pointer;}
+.lever:before {content:'';display:block;width:20px;height:6px;margin:0 auto 5px;border-radius:3px;background:#5c6464;}
+.lever[aria-pressed=true]:before {background:#9edaa8;box-shadow:0 0 5px #90dda85c;}
+.whistle {border-radius:22px;background:linear-gradient(#b8a06b,#76633e);color:#121a1d;}
+.whistle:active {transform:translateY(1px);}
+@media(max-width:700px){.workspace{padding:0 4px 8px;}.stage{height:52dvh;min-height:260px;}.console{gap:5px;padding:6px 3px;flex-wrap:wrap;}.instrument{width:55px;}.dial{width:49px;}.instruments,.console-switches{gap:3px;}.lever,.whistle{font-size:10px;padding:4px;}.topbar{padding:7px;}.header-actions{gap:4px;}#settings{font-size:11px;padding:5px;}}
+@media(max-width:540px){.topbar{flex-wrap:wrap;gap:5px;}.header-actions{margin-left:auto;}}
+
+/* Refonte tableau de bord : acier peint, laiton et lecture instrumentale. */
+:root { --aqua:#9de8e9; --orange:#f1bd76; --line:#3d5662; --panel:#111f28; }
+body { background:radial-gradient(ellipse at 48% -15%,#315363 0,#152630 45%,#08151e 100%); }
+.topbar { padding-block:12px; }
+.brand-mark { border:1px solid #e4c487; border-radius:50%; color:#202d31; background:radial-gradient(circle at 35% 25%,#fbebc5,#c5a36d 72%); box-shadow:0 0 0 3px #51462e,0 5px 16px #02070b88; }
+h1 { letter-spacing:.075em; text-shadow:0 1px 0 #0008; }
+.workbench,.viewer { border-color:#647a7f; border-radius:8px; box-shadow:0 16px 38px #02080c73, inset 0 1px #ffffff0a; }
+.workbench { width:min(390px,calc(100% - 36px)); background:linear-gradient(145deg,#172832,#101b23 60%,#172831); }
+.workbench-title { padding:2px 3px 8px; border-bottom:1px solid #a48a5940; }
+.workbench-title h2 { font:600 1.15rem Georgia,serif; color:#f1dfba; }
+.panel-tabs { background:#09141b; border-color:#536873; }
+.panel-tabs .button[aria-pressed=true] { color:#f4dfb2; background:linear-gradient(#65583b,#3e3a2e); box-shadow:inset 0 -2px #e1bb73; }
+.tool-filters { position:sticky; top:-1px; z-index:2; display:flex; gap:4px; overflow-x:auto; padding:3px 0 7px; background:#111f28f2; scrollbar-width:thin; }
+.tool-filter { flex:none; min-height:27px; padding:0 8px; border:1px solid #3c5864; border-radius:20px; color:#c7d7da; background:#172a34; font-size:.66rem; font-weight:700; white-space:nowrap; }
+.tool-filter small { color:#e4c17e; font:700 .61rem ui-monospace,monospace; }
+.tool-filter[aria-pressed=true] { color:#202a2d; border-color:#d6b36f; background:linear-gradient(#f2d89d,#c6a363); }
+.tool-filter[aria-pressed=true] small { color:#342b1e; }
+.tool-list { max-height:min(39dvh,430px); overflow:auto; padding:1px 3px 3px 0; scrollbar-color:#59727c #101b22; scrollbar-width:thin; }
+.tool { min-height:56px; padding:5px 6px; border-color:#38505d; border-radius:6px; background:linear-gradient(155deg,#1d303a,#14232c); }
+.tool:hover,.tool[aria-pressed=true] { border-color:#b39460; background:linear-gradient(155deg,#3b4036,#1e333b); }
+.tool[aria-pressed=true] { box-shadow:inset 3px 0 #e1bd78,0 0 0 1px #dfbc7740; }
+.tool-icon { width:27px; height:27px; color:#e7c787; background:#293a3e; }
+.tool[aria-pressed=true] .tool-icon { color:#263137; background:#e4c17d; }
+.tool-name { color:#f1e8d5; font-size:.75rem; }
+.tool-desc { font-size:.61rem; }
+.tool kbd { border-color:#5f6b64; color:#e8d5ae; background:#0b141a; }
+.scenario-box { padding:9px; border:1px solid #68583d; border-radius:7px; background:linear-gradient(130deg,#342f25,#202c31); }
+.scenario-box label { color:#ead3a5; }
+.scenario-box .scenario,.pause { border-color:#d4b674; color:#292a27; background:linear-gradient(#f0d99f,#c2a15f); }
+.scene-top,.scene-bottom { left:14px; right:14px; }
+.ship-tag { padding:9px 12px; border:1px solid #ecdaa95c; border-radius:5px; background:linear-gradient(110deg,#09151bd9,#0b1925a8); backdrop-filter:blur(7px); }
+.ship-meta { color:#ead19a; }
+.ship-title { text-shadow:0 2px 18px #000b; }
+.ship-status,#scene-weather,.scene-hint,.view-actions { border-color:#ddcb9c55; background:#101a20d9; box-shadow:0 5px 20px #0004; backdrop-filter:blur(6px); }
+.ship-status { border-radius:18px; padding:7px 11px; }
+.scene-hint { border-radius:5px; }
+.telemetry { border-color:#776e58; background:linear-gradient(#18262d,#0c1820); }
+.metric { min-height:56px; }
+.metric-icon { color:#e2c283; background:#293a3d; }
+.metric-label { letter-spacing:.035em; text-transform:uppercase; font-size:.62rem; }
+.metric strong { color:#f3e5c7; }
+.evacuation { border-color:#695b42; background:linear-gradient(100deg,#262a27,#1a2930 60%,#222c2d); }
+#launch-boat { border-color:#d6b675; color:#282b2a; background:linear-gradient(#f1d99c,#c5a362); }
+.transport { background:#111e25; }
+.speeds,.view-modes { border-color:#53636a; background:#0c171c; }
+.speed[aria-pressed=true],.cutaway[aria-pressed=true] { color:#f1d89f; background:#3c392e; }
+.compartment-panel { background:linear-gradient(#172b32,#101d24); }
+.compartment-cell { border-color:#57717a; background:linear-gradient(0deg,#398ea5 0 var(--fill,0%),#192d37 var(--fill,0%) 100%); }
+.console { min-height:113px; justify-content:space-evenly; gap:12px; border-color:#907a57; color:#f0dfb8; background:repeating-linear-gradient(90deg,transparent 0 31px,#0b11141a 31px 33px),repeating-linear-gradient(0deg,#ffffff06 0 1px,transparent 1px 4px),linear-gradient(180deg,#626666 0%,#4c5151 14%,#393f40 52%,#282f32 100%); box-shadow:inset 0 3px #d2c49c50,inset 0 -3px #131819,0 3px 8px #03080d66; }
+.instrument { padding:3px 4px; border:1px solid #b3a57d88; border-radius:6px; background:linear-gradient(#333a3c,#202729); box-shadow:inset 0 1px #fff3,0 2px 5px #1117; }
+.dial { border-color:#c3b17c; }
+.instrument b,.instrument output { color:#e5d7b4; }
+.lever,.whistle { border-color:#b2a06e; background:linear-gradient(#4c5556,#242d30); }
+.lever[aria-pressed=true] { background:linear-gradient(#566557,#273530); }
+.lever[aria-pressed=true]:before { background:#b8e898; box-shadow:0 0 9px #b8e898aa; }
+.whistle { background:linear-gradient(#d5bd79,#76613c); }
+@media(max-width:700px){.workbench{max-height:76dvh}.tool-list{max-height:31dvh}.console{min-height:84px;}.instrument{padding:2px}.ship-tag{padding:6px 8px}}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" data-icon="brand" aria-hidden="true"></span>
+    <div><h1>TITANIC <span class="title-secondary">ABYSSES</span></h1><p class="eyebrow">Édition expérimentale</p></div>
+  </div>
+  <div class="header-actions">
+    <button id="settings" class="button" aria-controls="bench" aria-expanded="false">Outils et flotte</button>
+    <button id="help" class="button utility" title="Commandes" aria-label="Commandes" data-icon="help"></button>
+    <button id="sound" class="button utility" title="Activer le son" aria-label="Son" aria-pressed="false" data-icon="mute"></button>
+    <button id="reset" class="button reset"><span data-icon="reset" aria-hidden="true"></span><span>Recommencer</span></button>
+  </div>
+</header>
+<main class="workspace">
+  <aside id="bench" hidden class="workbench" aria-label="Commandes de simulation">
+    <div class="workbench-title"><h2>Configuration</h2><span data-icon="ship" aria-hidden="true"></span></div>
+    <label class="control-row" for="fleet">Flotte<select id="fleet"></select></label><div hidden>
+      <button class="button" data-ship="titanic" aria-pressed="true"><span data-icon="ship" aria-hidden="true"></span><span>Titanic</span></button>
+      <button class="button" data-ship="carpathia" aria-pressed="false"><span data-icon="ship" aria-hidden="true"></span><span>Carpathia</span></button>
+    </div>
+    <div class="scenario-box"><label for="scenario-select">Scénario</label><div><select id="scenario-select"><option value="iceberg">Collision iceberg</option><option value="storm">Tempête en mer</option><option value="flood">Voies d’eau</option><option value="drill">Exercice d’évacuation</option></select><button id="scenario" class="button scenario" aria-label="Lancer le scénario"><span data-icon="play" aria-hidden="true"></span>Lancer</button></div></div>
+    <div class="panel-tabs" aria-label="Panneau de commandes">
+      <button class="button" data-panel="tools" aria-pressed="true">Outils</button><button class="button" data-panel="bridge" aria-pressed="false">Passerelle</button><button class="button" data-panel="log" aria-pressed="false">Journal</button>
+    </div>
+    <div class="side-pane" id="panel-tools">
+    <div id="tool-filters" class="tool-filters" role="group" aria-label="Familles d’outils">
+      <button class="tool-filter" data-tool-filter="Tous" aria-pressed="true">Tous <small>34</small></button>
+      <button class="tool-filter" data-tool-filter="Coque" aria-pressed="false">Coque</button>
+      <button class="tool-filter" data-tool-filter="Mer" aria-pressed="false">Mer</button>
+      <button class="tool-filter" data-tool-filter="Eau" aria-pressed="false">Eau</button>
+      <button class="tool-filter" data-tool-filter="Réparation" aria-pressed="false">Réparer</button>
+      <button class="tool-filter" data-tool-filter="Systèmes" aria-pressed="false">Systèmes</button>
+      <button class="tool-filter" data-tool-filter="Sauvetage" aria-pressed="false">Sauvetage</button>
+    </div>
+    <div id="tool-list" class="tool-list" aria-label="Choisir un outil"></div>
+    <div class="brush">
+      <label for="strength">Puissance <output id="strength-value" for="strength">55 %</output></label>
+      <input id="strength" type="range" min="15" max="100" value="55">
+    </div>
+    </div>
+    <div class="side-pane" id="panel-bridge" hidden>
+      <h3>Conditions de mer</h3>
+      <label class="control-row" for="weather">Météo<select id="weather"><option value="calm">Mer calme</option><option value="swell">Houle</option><option value="storm">Tempête</option><option value="fog">Brouillard</option></select></label>
+      <label class="control-row" for="lighting">Ciel<select id="lighting"><option value="night">Nuit</option><option value="dawn">Crépuscule</option><option value="day" selected>Jour</option></select></label>
+      <label class="control-row" for="current">Courant<select id="current"><option value="0">Aucun</option><option value="1">Vers la proue</option><option value="-1">Vers la poupe</option></select></label>
+      <h3>Systèmes du navire</h3>
+      <label class="control-row" for="throttle">Machines<select id="throttle"><option value="0">Arrêt</option><option value="1">En avant</option><option value="-1">En arrière</option></select></label>
+      <div class="switch-list">
+        <label><input id="doors" type="checkbox" checked> Fermer les portes étanches</label>
+        <label><input id="pumps" type="checkbox"> Activer les pompes de cale</label>
+        <label><input id="lights" type="checkbox" checked> Allumer les éclairages</label>
+        <label><input id="auto-rescue" type="checkbox"> Descendre les canots pleins</label>
+      </div>
+      <p class="bridge-power"><span id="power-label">Courant disponible</span><span id="heel-label">Gîte 0°</span><span id="engine-label">0 nd</span></p>
+    </div>
+    <div class="side-pane log-pane" id="panel-log" hidden>
+      <h3>Journal de bord</h3><ol id="ship-log"></ol>
+    </div>
+  </aside>
+  <section class="viewer" aria-label="Simulation navale">
+    <div id="stage" class="stage">
+      <canvas id="ocean" tabindex="0" aria-label="Vue interactive du navire. Utilise les flèches pour déplacer la cible et Entrée pour appliquer l’outil."></canvas>
+      <div class="scene-top">
+        <div class="ship-tag"><div class="ship-meta">Atlantique Nord</div><div id="ship-title" class="ship-title">RMS Titanic</div></div>
+        <div class="scene-state"><div id="ship-status" class="ship-status" role="status"><i></i><span id="state-label">À flot</span></div><span id="scene-weather">Mer calme · Jour</span></div>
+      </div>
+      <div class="scene-bottom">
+        <div id="hint" class="scene-hint"><span id="hint-icon" data-icon="hole" aria-hidden="true"></span><span id="tip">Clique sur la coque pour ouvrir une brèche.</span></div>
+        <div class="view-actions" aria-label="Vue">
+          <button id="zoom-out" class="button view-button" data-icon="minus" aria-label="Zoom arrière" title="Zoom arrière"></button>
+          <output id="zoom-value" aria-label="Niveau de zoom">100 %</output>
+          <button id="zoom-in" class="button view-button" data-icon="plus" aria-label="Zoom avant" title="Zoom avant"></button>
+          <button id="follow" class="button view-button" data-icon="target" aria-label="Suivre le navire" title="Suivre le navire" aria-pressed="true"></button>
+          <button id="expand" class="button view-button full-button" data-icon="expand" aria-label="Plein écran" title="Plein écran"></button>
+        </div>
+      </div>
+    </div>
+    <div id="compartment-panel" class="compartment-panel" hidden><div class="compartment-head"><strong>Compartiments étanches</strong><span>Avant du navire à droite</span></div><div id="compartment-strip" class="compartment-strip" aria-label="Compartiments"></div><output id="inspection" class="inspection">Choisis un compartiment pour voir son état.</output></div>
+    <section class="console" aria-label="Pupitre de passerelle">
+      <div class="instruments">
+        <div class="instrument"><div class="dial"><i id="heel-needle"></i></div><b>Gîte</b><output id="dial-heel">0°</output></div>
+        <div class="instrument"><div class="dial"><i id="water-needle"></i></div><b>Eau à bord</b><output id="dial-water">0 %</output></div>
+      </div>
+      <div class="console-switches">
+        <button class="lever" data-link="doors" aria-pressed="true">Portes étanches</button>
+        <button class="lever" data-link="pumps" aria-pressed="false">Pompes</button>
+        <button class="lever" data-link="lights" aria-pressed="true">Éclairage</button>
+        <button class="lever" data-link="throttle" aria-pressed="false">Marche avant</button>
+      </div>
+      <button class="whistle" id="whistle" title="Faire sonner la sirène du navire">Sirène</button>
+    </section>
+    <div class="telemetry" aria-label="État du navire">
+      <div class="metric"><span class="metric-icon" data-icon="water" aria-hidden="true"></span><div><span class="metric-label">Inondation</span><strong id="flood">0 <small>%</small></strong></div><span class="metric-track" aria-hidden="true"><i id="flood-bar"></i></span></div>
+      <div class="metric"><span class="metric-icon" data-icon="angle" aria-hidden="true"></span><div><span class="metric-label">Inclinaison</span><strong id="angle">0 <small>°</small></strong></div></div>
+      <div class="metric"><span class="metric-icon" data-icon="depth" aria-hidden="true"></span><div><span class="metric-label">Profondeur</span><strong id="depth">0 <small>m</small></strong></div></div>
+      <div class="metric"><span class="metric-icon" data-icon="clock" aria-hidden="true"></span><div><span class="metric-label">Temps</span><strong id="elapsed">00:00</strong></div></div>
+      <div class="metric strain-metric"><span class="metric-icon" data-icon="cut" aria-hidden="true"></span><div><span class="metric-label">Contrainte de coque</span><strong id="hull-load">0 <small>%</small></strong></div><span class="metric-track" aria-hidden="true"><i id="load-bar"></i></span></div>
+    </div>
+    <section class="evacuation" aria-label="Évacuation">
+      <div class="evac-label"><span class="metric-icon" data-icon="boat" aria-hidden="true"></span><div><strong>Évacuation</strong><span id="evac-status" role="status">En attente</span></div></div>
+      <div class="evac-counts"><span><strong id="evac-safe">0/48</strong> en sécurité</span><span><strong id="evac-launched">0/8</strong> canots à l’eau</span></div>
+      <button id="launch-boat" class="button" disabled><span data-icon="boat" aria-hidden="true"></span>Descendre un canot</button>
+    </section>
+    <div class="transport" aria-label="Commandes de simulation">
+      <div class="transport-group">
+        <button id="pause" class="button pause" title="Pause (Espace)" aria-label="Mettre en pause" data-icon="pause"></button>
+        <button id="step" class="button view-button" title="Avancer d’une image" aria-label="Avancer d’une image" data-icon="step"></button>
+        <div class="divider"></div>
+        <div class="speeds" id="speeds" aria-label="Vitesse">
+          <button class="button speed" data-speed="0.5" aria-pressed="false">0,5×</button>
+          <button class="button speed" data-speed="1" aria-pressed="true">1×</button>
+          <button class="button speed" data-speed="2" aria-pressed="false">2×</button>
+          <button class="button speed" data-speed="4" aria-pressed="false">4×</button>
+        </div>
+      </div>
+      <div class="view-modes" aria-label="Mode d’affichage"><button id="above" class="button cutaway" aria-pressed="false">Dessus</button><button id="exterior" class="button cutaway" aria-pressed="true"><span data-icon="ship" aria-hidden="true"></span><span>Extérieur</span></button><button id="cutaway" class="button cutaway" aria-pressed="false" title="Afficher les compartiments (C)"><span data-icon="cutaway" aria-hidden="true"></span><span>Vue en coupe</span></button></div>
+    </div>
+  </section>
+</main>
+<dialog id="help-dialog">
+  <form method="dialog">
+    <div class="dialog-head"><div><p class="eyebrow">Guide du jeu</p><h2>Prendre les commandes</h2></div><button class="button utility" aria-label="Fermer" data-icon="close"></button></div>
+    <p>Choisis un navire puis lance un scénario ou interviens directement avec les outils. La vue en coupe permet de suivre l’eau et la pression dans chaque compartiment.</p>
+    <p>Quand les passagers embarquent, le bouton <strong>Descendre un canot</strong> choisit le canot le plus rempli. L’outil <strong>Canot</strong> te laisse choisir sur le pont.</p>
+    <h3>Raccourcis</h3><dl><div><dt><kbd>1</kbd>–<kbd>9</kbd> <kbd>I</kbd></dt><dd>Choisir un outil ou inspecter</dd></div><div><dt><kbd>Espace</kbd></dt><dd>Pause ou reprise</dd></div><div><dt><kbd>C</kbd></dt><dd>Changer de vue</dd></div><div><dt><kbd>R</kbd></dt><dd>Recommencer</dd></div><div><dt><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></dt><dd>Viser quand la scène a le focus</dd></div><div><dt><kbd>Entrée</kbd></dt><dd>Appliquer l’outil à la cible</dd></div></dl>
+  </form>
+</dialog>
+<script>
+'use strict';
+
+const $ = id => document.getElementById(id);
+const canvas = $('ocean');
+const ctx = canvas.getContext('2d');
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+const lerp = (a, b, amount) => a + (b - a) * amount;
+const LENGTH = 768;
+const HALF = LENGTH / 2;
+const FLOOR = 10910;
+const METERS = .35;
+const INITIAL_Y = -15;
+const ships = {
+  titanic: {name: 'RMS Titanic', widths: [36, 57, 54, 63, 57, 69, 36, 60, 57, 57, 57, 54, 51, 51, 45, 46], zoom: 1},
+  carpathia: {name: 'RMS Carpathia', widths: [40, 60, 62, 78, 86, 76, 69, 59, 45, 38], zoom: .75}
+};
+const titanicLabels = ['P', 'O', 'N', 'M', 'L', 'K', 'J', 'H', 'G', 'F', 'E', 'D', 'C', 'B', 'A'];
+let shipId = 'titanic';
+let TOTAL, joints;
+const centerOf = index => (boundary(index) + boundary(index + 1)) / 2;
+const boundary = index => joints[index];
+const midpoint = body => (boundary(body.start) + boundary(body.end)) / 2;
+const wellTop = -29;
+const wellBottom = 51;
+const wellHeight = wellBottom - wellTop;
+const bulkheadCrest = index => shipId === 'titanic' ? (index <= 6 || index >= 14 ? -3 : 5) : 1;
+const capacity = index => (boundary(index + 1) - boundary(index)) / 48;
+const tools = [
+  ['hole', 'Brèche', 'Voie d’eau moyenne', 'Clique sur la coque pour ouvrir une brèche irrégulière.', 'hole', 'Coque'],
+  ['precision', 'Perforateur', 'Petit trou ciblé', 'Ouvre une perforation étroite qui laisse entrer moins d’eau.', 'target', 'Coque'],
+  ['drill', 'Perceuse', 'Perçage continu', 'Maintiens pour agrandir lentement le trou sous le curseur.', 'hole', 'Coque'],
+  ['charge', 'Charge', 'Déchirure explosive', 'Abîme la coque et la cloison du compartiment visé.', 'cut', 'Coque'],
+  ['cut', 'Découpe', 'Rupture structurelle', 'Clique sur la coque pour la séparer en deux.', 'cut', 'Coque'],
+  ['ice', 'Iceberg', 'Impact mobile', 'Place un iceberg qui dérive vers le navire.', 'ice', 'Mer'],
+  ['wave', 'Vague', 'Houle de choc', 'Envoie une vague vers la coque et les canots.', 'wave', 'Mer'],
+  ['ballast', 'Ballast', 'Remplissage manuel', 'Maintiens pour remplir le compartiment visé.', 'ballast', 'Eau'],
+  ['ballast-port', 'Ballast bâbord', 'Gîte à bâbord', 'Ajoute de l’eau et crée un déséquilibre vers bâbord.', 'ballast', 'Eau'],
+  ['ballast-starboard', 'Ballast tribord', 'Gîte à tribord', 'Ajoute de l’eau et crée un déséquilibre vers tribord.', 'ballast', 'Eau'],
+  ['pump', 'Pompe locale', 'Retrait manuel', 'Maintiens pour pomper l’eau du compartiment visé.', 'pump', 'Eau'],
+  ['bilge', 'Pompes de cale', 'Automatique', 'Active ou arrête les pompes électriques du navire.', 'pump', 'Eau'],
+  ['hose', 'Lance incendie', 'Eau sous pression', 'Éteint un feu; sans feu, arrose et inonde le compartiment.', 'wave', 'Eau'],
+  ['repair', 'Réparer', 'Rebouchage manuel', 'Maintiens sur une brèche pour la refermer.', 'repair', 'Réparation'],
+  ['patch', 'Plaque acier', 'Colmatage rapide', 'Pose une plaque qui réduit fortement le débit de la brèche.', 'repair', 'Réparation'],
+  ['weld', 'Soudure', 'Réparation à sec', 'Renforce une coque peu inondée; la soudure échoue sous l’eau.', 'repair', 'Réparation'],
+  ['foam', 'Mousse marine', 'Étanchéité temporaire', 'Applique une mousse qui ralentit temporairement l’entrée d’eau.', 'ballast', 'Réparation'],
+  ['brace', 'Étançon', 'Renfort structurel', 'Soulage la fatigue de coque et renforce la cloison visée.', 'cut', 'Réparation'],
+  ['door', 'Portes étanches', 'Ouverture / fermeture', 'Clique dans la scène pour basculer les portes étanches.', 'target', 'Systèmes'],
+  ['fire', 'Incendie', 'Feu en salle', 'Allume un feu local; il peut se propager et couper le courant.', 'wave', 'Systèmes'],
+  ['extinguisher', 'Extincteur', 'Lutte contre le feu', 'Maintiens pour éteindre les flammes du compartiment.', 'pump', 'Systèmes'],
+  ['generator', 'Générateur', 'Relance électrique', 'Relance le générateur s’il reste suffisamment hors de l’eau.', 'target', 'Systèmes'],
+  ['breaker', 'Disjoncteur', 'Coupure électrique', 'Coupe le courant et arrête les pompes et machines.', 'target', 'Systèmes'],
+  ['radio', 'Radio', 'Alerte générale', 'Lance le rassemblement des passagers et l’évacuation.', 'boat', 'Sauvetage'],
+  ['boat', 'Canot', 'Descente manuelle', 'Clique sur un canot pour le descendre après l’alerte.', 'boat', 'Sauvetage'],
+  ['anchor', 'Ancre flottante', 'Freine la dérive', 'Jette ou remonte l’ancre flottante du navire.', 'tow', 'Systèmes'],
+  ['ahead', 'Machines avant', 'Propulsion avant', 'Enclenche ou arrête la marche avant.', 'tow', 'Systèmes'],
+  ['astern', 'Machines arrière', 'Propulsion arrière', 'Enclenche ou arrête la marche arrière.', 'tow', 'Systèmes'],
+  ['rudder-port', 'Barre bâbord', 'Gouvernail à gauche', 'Oriente progressivement le navire vers bâbord.', 'tow', 'Systèmes'],
+  ['rudder-starboard', 'Barre tribord', 'Gouvernail à droite', 'Oriente progressivement le navire vers tribord.', 'tow', 'Systèmes'],
+  ['tow', 'Treuil', 'Remorquage manuel', 'Glisse le navire pour le tirer avec le treuil.', 'tow', 'Sauvetage'],
+  ['target', 'Inspection', 'État local', 'Clique sur un compartiment pour examiner son état.', 'target', 'Sauvetage'],
+  ['sonar', 'Sondeur', 'Vue des compartiments', 'Ouvre la coupe et révèle les niveaux d’eau et les brèches.', 'target', 'Sauvetage'],
+  ['siren', 'Sirène', 'Signal sonore', 'Fais retentir la sirène pour prévenir l’équipage.', 'wave', 'Sauvetage']
+];
+
+let sections, bodies, icebergs, waves, particles, spillways, simTime, sceneShake, scenarioArmed;
+let cameraY = 0;
+let zoom = 1;
+let speed = 1;
+let strength = .55;
+let selected = 0;
+let paused = false;
+let cutaway = false;
+let pointer = null;
+let drag = null;
+let keyboardAim = null;
+let lastPoke = -Infinity;
+let lastUi = -Infinity;
+let scale = 1, pixelRatio = 1, viewW = 1000, viewH = 570;
+const originY = () => viewH * .62;
+
+function resetSimulation() {
+  const {widths} = ships[shipId];
+  TOTAL = widths.length;
+  const totalWidth = widths.reduce((a, b) => a + b);
+  joints = widths.reduce((ends, width) => [...ends, ends.at(-1) + width * LENGTH / totalWidth], [-HALF]);
+  joints[TOTAL] = HALF;
+  sections = Array.from({length: TOTAL}, () => ({water: 0, hole: 0, breachY: 27, breachProfiles: [], stream: 0, pressure: 0, fire: 0, foam: 0, bulkheadDamage: 0}));
+  spillways = Array.from({length: TOTAL}, () => 0);
+  bodies = [{start: 0, end: TOTAL, x: 0, y: INITIAL_Y, vy: 0, vx: 0, angle: 0, av: 0}];
+  icebergs = [];
+  waves = [];
+  particles = [];
+  simTime = 0;
+  sceneShake = 0;
+  scenarioArmed = false;
+  drag = null;
+  keyboardAim = null;
+  cameraY = 0;
+  lastPoke = -Infinity;
+  lastUi = -Infinity;
+  resetEvacuation();
+  resetSystems();
+  updateHud();
+}
+
+function worldPoint(body, x, y) {
+  const dx = x - midpoint(body);
+  const c = Math.cos(body.angle), s = Math.sin(body.angle);
+  return {x: body.x + dx * c - y * s, y: body.y + dx * s + y * c};
+}
+
+function hullTop(x) {
+  return -31 - 9 * Math.pow(clamp(Math.abs(x) / HALF, 0, 1), 4);
+}
+
+function hullBottom(x) {
+  if (x > 312) return lerp(54, -36, Math.pow((x - 312) / (HALF - 312), 3.15));
+  if (x < -307) return lerp(54, -36, Math.pow((-x - 307) / (HALF - 307), 2.2));
+  return 54;
+}
+
+function hitHull(point) {
+  if (!point) return null;
+  for (const body of bodies) {
+    const dx = point.x - body.x, dy = point.y - body.y;
+    const c = Math.cos(body.angle), s = Math.sin(body.angle);
+    const x = midpoint(body) + dx * c + dy * s;
+    const y = dy * c - dx * s;
+    if (x < boundary(body.start) || x >= boundary(body.end)) continue;
+    const superstructure = x > -245 && x < 245 && y > -108;
+    if (y <= hullBottom(x) + 11 && (y >= hullTop(x) - 9 || superstructure)) {
+      const index = joints.findIndex(edge => edge > x) - 1;
+      return {body, x, y: clamp(y, hullTop(x) + 9, hullBottom(x) - 3), index};
+    }
+  }
+  return null;
+}
+
+function waterAt(x) {
+  let height = Math.sin(x / 68 + simTime * 1.15) * 1.6 + Math.sin(x / 33 - simTime * 1.8) * .6;
+  const swell = weatherProfiles[weatherMode].swell;
+  if (swell) height += swell * (Math.sin(x / 111 + simTime * 1.28) * .71 + Math.sin(x / 52 + simTime * 2.11) * .29);
+  for (const wave of waves) {
+    const distance = (x - wave.x) / wave.width;
+    height -= wave.amp * Math.exp(-distance * distance) * Math.cos(distance * 2.2);
+  }
+  return height;
+}
+
+function addParticle(x, y, kind, amount, force = 1) {
+  for (let i = 0; i < amount; i++) {
+    if (particles.length >= 440) break;
+    const life = .28 + Math.random() * (kind === 'bubble' ? 1.8 : .85);
+    particles.push({x, y, vx: (Math.random() - .5) * 105 * force,
+      vy: kind === 'bubble' ? -12 - Math.random() * 30 : (-27 - Math.random() * 83) * force,
+      life, max: life, kind, size: 1 + Math.random() * 2.3});
+  }
+}
+
+function openBreach(index, y, amount, x = centerOf(index), kind = 'tear') {
+  const section = sections[index];
+  if (!section) return;
+  if (section.hole < .05) logEvent(`Brèche au compartiment ${compartmentNumber(index)}.`, `breach-${index}`);
+  if (section.hole < .05 || y > section.breachY) section.breachY = y;
+  section.breachProfiles ??= [];
+  const localX = clamp(x, boundary(index) + 5, boundary(index + 1) - 5);
+  const existing = section.breachProfiles.find(profile => Math.abs(profile.x - localX) < 28 && Math.abs(profile.y - y) < 17);
+  if (existing) {
+    existing.radius = clamp(existing.radius + amount * 7, 3.5, 28);
+    existing.kind = kind === 'blast' ? kind : existing.kind;
+  } else if (section.breachProfiles.length < 6) {
+    section.breachProfiles.push({x: localX, y, radius: clamp(3.5 + amount * 13, 3.5, 23), seed: Math.random() * 1000, kind});
+  } else {
+    const largest = section.breachProfiles.reduce((a, b) => a.radius > b.radius ? a : b);
+    largest.radius = clamp(largest.radius + amount * 5, 3.5, 30);
+  }
+  section.hole = clamp(section.hole + amount, 0, 1);
+}
+
+function splitBody(hit) {
+  const {body} = hit;
+  if (body.end - body.start < 2) return false;
+  let split = body.start + 1;
+  for (let i = split + 1; i < body.end; i++) {
+    if (Math.abs(boundary(i) - hit.x) < Math.abs(boundary(split) - hit.x)) split = i;
+  }
+  const fragments = [[body.start, split], [split, body.end]].map(([start, end], side) => {
+    const position = worldPoint(body, (boundary(start) + boundary(end)) / 2, 0);
+    const direction = side === 0 ? -1 : 1;
+    const offset = (end - start) < 3 ? 18 : 10;
+    return {start, end, x: position.x + direction * 3, y: position.y, spread: direction,
+      vx: body.vx + direction * offset, vy: body.vy + 5, angle: body.angle, av: body.av - direction * .62};
+  });
+  bodies.splice(bodies.indexOf(body), 1, ...fragments);
+  if (drag?.body === body) {
+    drag.body = null;
+    canvas.style.cursor = 'grab';
+  }
+  openBreach(split - 1, 46, .75);
+  openBreach(split, 46, .75);
+  const point = worldPoint(body, boundary(split), 0);
+  addParticle(point.x, point.y, 'spark', 31);
+  sceneShake = .6;
+  logEvent('Rupture de la coque.');
+  playEffect('cut');
+  return true;
+}
+
+function placeIce(x, power, collision = false) {
+  if (icebergs.length >= 8) icebergs.shift();
+  icebergs.push({x, size: 39 + power * 59, vx: -(20 + power * 58), hit: false, collision});
+  playEffect('ice');
+}
+
+function applyTool(point, isInitial, dt = 0) {
+  if (!point) return;
+  const tool = tools[selected][0];
+  if (!isInitial && !['drill','ballast','ballast-port','ballast-starboard','pump','repair','weld','extinguisher','hose'].includes(tool)) return;
+  if (tool === 'boat') {
+    if (isInitial) startLowering(lifeboatAt(point));
+    return;
+  }
+  if (tool === 'ice' || tool === 'wave') {
+    if (!isInitial) return;
+    if (tool === 'ice') placeIce(point.x, strength);
+    else {
+      if (waves.length >= 7) waves.shift();
+      const direction = point.x > 0 ? -1 : 1;
+      waves.push({x: point.x, width: 71 + 55 * strength, speed: direction * (115 + strength * 75), amp: 24 + strength * 83, life: 8});
+      addParticle(point.x, waterAt(point.x), 'splash', 17, .75);
+      playEffect('wave');
+    }
+    return;
+  }
+  if (tool === 'tow' && !isInitial) return;
+  if (isInitial && ['door','generator','breaker','radio','anchor','ahead','astern','rudder-port','rudder-starboard','siren','bilge'].includes(tool)) {
+    if (tool === 'door') $('doors').click();
+    if (tool === 'generator') {
+      const machinery = sections[shipId === 'titanic' ? 3 : 4];
+      if (machinery.water > .55) logEvent('Générateur trop inondé pour redémarrer.');
+      else { generatorOK = true; logEvent('Générateur relancé.'); }
+    }
+    if (tool === 'breaker') { generatorOK = false; logEvent('Disjoncteur principal coupé.'); }
+    if (tool === 'radio') { alarmAt ??= simTime; logEvent('Alerte radio transmise.'); }
+    if (tool === 'anchor') { anchored = !anchored; logEvent(anchored ? 'Ancre flottante déployée.' : 'Ancre flottante remontée.'); }
+    if (tool === 'ahead' || tool === 'astern') {
+      const next = throttle === (tool === 'ahead' ? 1 : -1) ? 0 : tool === 'ahead' ? 1 : -1;
+      $('throttle').value = String(next); $('throttle').dispatchEvent(new Event('change'));
+    }
+    if (tool === 'rudder-port' || tool === 'rudder-starboard') {
+      rudder = rudder === (tool === 'rudder-port' ? -1 : 1) ? 0 : tool === 'rudder-port' ? -1 : 1;
+      logEvent(`Barre ${rudder ? (rudder < 0 ? 'à bâbord' : 'à tribord') : 'au centre'}.`);
+    }
+    if (tool === 'siren') $('whistle').click();
+    if (tool === 'bilge') $('pumps').click();
+    return;
+  }
+  const hit = hitHull(point);
+  if (!hit) return;
+  if (tool === 'target' || tool === 'sonar') {
+    if (isInitial) { if (tool === 'sonar' && !cutaway) toggleCutaway(); inspectSection(hit.index); }
+    return;
+  }
+  const section = sections[hit.index];
+  if(['hole','precision','drill','charge','ballast','ballast-port','ballast-starboard'].includes(tool)) section.side=point.side??.65;
+  if (tool === 'hole' || tool === 'precision' || tool === 'drill' || tool === 'charge') {
+    if (!isInitial && simTime - lastPoke < .13) return;
+    if (!isInitial && (section.hole > .97 || tool !== 'drill')) return;
+    const breach = clamp(hit.y + 10, 17, Math.min(46, Math.max(17, hullBottom(hit.x) - 3)));
+    const amount = tool === 'precision' ? .10 + .14 * strength : tool === 'drill' ? (isInitial ? .04 : dt * (.15 + .35 * strength)) : tool === 'charge' ? .68 + .28 * strength : .25 + .75 * strength;
+    openBreach(hit.index, breach, amount, hit.x, tool === 'charge' ? 'blast' : tool === 'precision' ? 'puncture' : 'tear');
+    if (tool === 'charge') {
+      section.bulkheadDamage = clamp(section.bulkheadDamage + .38 + .42 * strength, 0, 1);
+      if (hit.index > hit.body.start) { openBreach(hit.index - 1, breach - 4, .26 * strength, hit.x - 24, 'blast'); sections[hit.index - 1].bulkheadDamage = clamp(sections[hit.index - 1].bulkheadDamage + .2, 0, 1); }
+      if (hit.index + 1 < hit.body.end) { openBreach(hit.index + 1, breach - 4, .26 * strength, hit.x + 24, 'blast'); sections[hit.index + 1].bulkheadDamage = clamp(sections[hit.index + 1].bulkheadDamage + .2, 0, 1); }
+      hit.body.vx += Math.sign(hit.x - hit.body.x) * (8 + 18 * strength);
+      sceneShake = .45;
+    } else if (tool === 'hole' && strength > .78) {
+      if (hit.index > hit.body.start) openBreach(hit.index - 1, 30, .3 * strength, hit.x - 20);
+      if (hit.index + 1 < hit.body.end) openBreach(hit.index + 1, 30, .3 * strength, hit.x + 20);
+    }
+    lastPoke = simTime;
+    if (isInitial) { addParticle(point.x, point.y, 'spark', tool === 'charge' ? 34 : 13); addParticle(point.x, point.y + 5, 'splash', 9); playEffect(tool === 'charge' ? 'cut' : 'hole'); }
+  } else if (tool === 'cut') {
+    if (isInitial) splitBody(hit);
+  } else if (tool === 'ballast' || tool === 'ballast-port' || tool === 'ballast-starboard') {
+    if (tool === 'ballast-port') section.side = -1;
+    if (tool === 'ballast-starboard') section.side = 1;
+    section.water = clamp(section.water + (isInitial ? .13 + .12 * strength : dt * (.24 + .42 * strength)), 0, 1);
+    if (isInitial || Math.random() < dt * 8) addParticle(point.x, point.y, 'bubble', 4);
+    if (isInitial) playEffect('wave');
+  } else if (tool === 'pump' || tool === 'bilge') {
+    if (tool === 'bilge') { if (isInitial) $('pumps').click(); return; }
+    section.water = clamp(section.water - (isInitial ? .18 + .15 * strength : dt * (.34 + .5 * strength)), 0, 1);
+    if (isInitial || Math.random() < dt * 7) addParticle(point.x, Math.min(0, point.y), 'splash', 5, .55);
+    if (isInitial) playEffect('repair');
+  } else if (tool === 'repair' || tool === 'patch' || tool === 'weld' || tool === 'foam' || tool === 'brace') {
+    if (tool === 'weld' && section.water > .22) { if (isInitial) logEvent('Soudure impossible : compartiment trop inondé.'); return; }
+    if (tool === 'foam') section.foam = clamp((section.foam ?? 0) + .36 + .42 * strength, 0, 1);
+    if (tool === 'patch') section.foam = Math.max(section.foam ?? 0, .78);
+    if (tool === 'brace') { hit.body.fatigue = Math.max(0, (hit.body.fatigue ?? 0) - .42); hit.body.strain = Math.max(0, (hit.body.strain ?? 0) - .3); section.bulkheadDamage = Math.max(0, section.bulkheadDamage - .48); }
+    section.hole = clamp(section.hole - (tool === 'repair' ? (isInitial ? .40 + .28 * strength : dt * (.44 + .7 * strength)) : tool === 'patch' ? .58 : tool === 'weld' ? (isInitial ? .23 : dt * .34) : tool === 'foam' ? .08 : 0), 0, 1);
+    if (section.hole < .015) section.hole = 0;
+    if (section.breachProfiles?.length) for (const profile of section.breachProfiles) profile.radius = clamp(profile.radius - (isInitial ? 4 + strength * 5 : dt * 8), 0, 29);
+    if (section.hole < .015) section.hole = 0;
+    if (isInitial) {
+      addParticle(point.x, point.y, 'repair', 13, .6);
+      playEffect('repair');
+    }
+  } else if (tool === 'hose') {
+    const hadFire = section.fire > .02;
+    if (hadFire) section.fire = Math.max(0, section.fire - (isInitial ? .38 + strength * .38 : dt * (.7 + strength)));
+    else section.water = clamp(section.water + (isInitial ? .035 : dt * .12), 0, 1);
+    if (isInitial) addParticle(point.x, point.y, 'splash', 11, .8);
+  } else if (tool === 'fire') {
+    section.fire = clamp((section.fire ?? 0) + (isInitial ? .48 + strength * .35 : dt * .2), 0, 1);
+    if (isInitial) logEvent(`Départ de feu au compartiment ${compartmentNumber(hit.index)}.`);
+  } else if (tool === 'extinguisher') {
+    section.fire = Math.max(0, (section.fire ?? 0) - (isInitial ? .35 + strength * .38 : dt * (.65 + strength)));
+    if (section.fire < .02) section.fire = 0;
+    if (isInitial) addParticle(point.x, point.y, 'smoke', 9, .45);
+  } else if (isInitial && drag) {
+    drag.body = hit.body;
+    drag.offsetX = point.x - hit.body.x;
+    drag.offsetY = point.y - hit.body.y;
+  } else if (isInitial) {
+    hit.body.vy -= 25 + strength * 60;
+  }
+}
+
+function startScenario() {
+  // Le scénario utilise le navire choisi dans la flotte.
+  resetSimulation();
+  setPaused(false);
+  scenarioArmed = true;
+  placeIce(HALF + 215, .9, true);
+}
+
+function waterLevels(body, index) {
+  const fill = sections[index].water;
+  const halfWidth = (boundary(index + 1) - boundary(index)) / 2;
+  const slope = clamp(Math.tan(body.angle), -3.7, 3.7);
+  const tilt = slope * halfWidth;
+  const spread = Math.abs(tilt) / wellHeight;
+  const threshold = spread <= .5 ? spread : 1 / (4 * spread);
+  let level = (wellBottom + wellTop) / 2 + (1 - 2 * fill) * Math.max(wellHeight / 2, Math.abs(tilt));
+  if (fill < threshold) level = wellBottom + Math.abs(tilt) - Math.sqrt(4 * Math.abs(tilt) * wellHeight * fill);
+  else if (fill > 1 - threshold) level = wellTop - Math.abs(tilt) + Math.sqrt(4 * Math.abs(tilt) * wellHeight * (1 - fill));
+  return {left: level + tilt, center: level, right: level - tilt};
+}
+
+function flowAcrossBulkhead(body, edge, dt) {
+  const left = sections[edge - 1], right = sections[edge];
+  const leftLevel = waterLevels(body, edge - 1).right;
+  const rightLevel = waterLevels(body, edge).left;
+  const toRight = leftLevel < rightLevel;
+  const donor = toRight ? left : right;
+  const receiver = toRight ? right : left;
+  const donorCapacity = capacity(toRight ? edge - 1 : edge);
+  const receiverCapacity = capacity(toRight ? edge : edge - 1);
+  const head = Math.min(effectiveCrest(edge), Math.max(leftLevel, rightLevel)) - Math.min(leftLevel, rightLevel);
+  spillways[edge] = 0;
+  if (head <= .08 || donor.water <= 0 || receiver.water >= 1) return;
+  const volume = Math.min(donor.water * donorCapacity, (1 - receiver.water) * receiverCapacity, Math.min(.14, Math.pow(head / 17, 1.5) * .023) * dt);
+  donor.water -= volume / donorCapacity;
+  receiver.water += volume / receiverCapacity;
+  spillways[edge] = (toRight ? 1 : -1) * clamp(head / 11, .09, 1);
+}
+
+function fullySubmerged(body) {
+  const reach = (boundary(body.end) - boundary(body.start)) / 2;
+  return body.y > 141 + Math.abs(Math.sin(body.angle)) * reach * .7;
+}
+
+function advance(dt) {
+  simTime += dt;
+  sceneShake = Math.max(0, sceneShake - dt * 1.75);
+  if (drag && pointer) applyTool(pointer, false, dt);
+
+  for (const wave of waves) {
+    wave.x += wave.speed * dt;
+    wave.life -= dt;
+    wave.amp *= 1 - dt * .13;
+  }
+  waves = waves.filter(wave => wave.life > 0);
+
+  for (const ice of icebergs) {
+    ice.x += (ice.vx + seaCurrent * 8) * dt;
+    if (ice.hit) continue;
+    for (const body of bodies) {
+      const localRight = boundary(body.end) - 5;
+      const bow = worldPoint(body, localRight, 17);
+      const stern = worldPoint(body, boundary(body.start) + 5, 17);
+      if (ice.x - ice.size * .56 > Math.max(bow.x, stern.x) || ice.x + ice.size * .3 < Math.min(bow.x, stern.x) || Math.min(bow.y, stern.y) > 66) continue;
+      const impact = hitHull({x: ice.x - ice.size * .5, y: 18}) ?? {index: body.end - 1};
+      const width = ice.collision ? 5 : 2 + Math.floor(ice.size / 42);
+      const start = clamp(impact.index - width + 1, body.start, body.end - 1);
+      for (let i = start; i <= impact.index; i++) openBreach(i, 33 + (i % 2) * 9, ice.collision ? .98 : .56 + ice.size / 215);
+      const impactSpeed = Math.abs(body.vx - ice.vx);
+      body.vx -= clamp(impactSpeed * .24, 5, 28);
+      body.av += clamp(impactSpeed * .0022, .06, .26);
+      body.fatigue = Math.min(1.1, (body.fatigue ?? 0) + impactSpeed * .0015);
+      sceneShake = 1.15;
+      addParticle(ice.x - ice.size * .55, 0, 'splash', 42, 1.35);
+      addParticle(ice.x - ice.size * .55, -4, 'spark', 16, .92);
+      ice.vx *= .47;
+      ice.hit = true;
+      logEvent('Impact contre un iceberg.');
+      scenarioArmed = false;
+      playEffect('cut');
+      break;
+    }
+  }
+  icebergs = icebergs.filter(ice => Math.abs(ice.x) < 3400);
+
+  let overloaded = null;
+  for (const body of bodies) {
+    for (let i = body.start; i < body.end; i++) updateCompartment(body, i, dt);
+    spillways[body.start] = 0;
+    for (let edge = body.start + 1; edge < body.end; edge++) flowAcrossBulkhead(body, edge, dt);
+    updateHeel(body,dt);
+    const loads = hydrostaticLoads(body);
+    navigateBody(body, loads, dt);
+    if (body.end - body.start === TOTAL && loads.water > .49 &&
+      ((body.fatigue > .68 && Math.abs(body.angle) > .37) ||
+      (loads.water > .58 && Math.abs(body.angle) > .49 && Math.abs(loads.moment) > .10))) {
+      const edge = clamp(loads.weakest ?? 8, 5, TOTAL - 5);
+      overloaded = {body, x: boundary(edge)};
+    }
+  }
+  if (overloaded) splitBody(overloaded);
+  updateEvacuation(dt);
+  advanceSystems(dt);
+
+  for (const particle of particles) {
+    particle.life -= dt;
+    particle.x += particle.vx * dt;
+    particle.y += particle.vy * dt;
+    particle.vy += (particle.kind === 'bubble' ? -9 : 160) * dt;
+    if (particle.kind === 'bubble' && particle.y < waterAt(particle.x) - 1) particle.life = 0;
+  }
+  particles = particles.filter(particle => particle.life > 0);
+}
+
+function resize() {
+  const bounds = canvas.getBoundingClientRect();
+  if (!bounds.width || !bounds.height) return;
+  pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(bounds.width * pixelRatio);
+  canvas.height = Math.round(bounds.height * pixelRatio);
+  scale = Math.min(bounds.width / 940, bounds.height / 440);
+  viewW = bounds.width / scale;
+  viewH = bounds.height / scale;
+}
+
+function screenToWorld(x, y) {
+  return {x: (x / scale - viewW / 2) / zoom + cameraX, y: (y / scale - originY()) / zoom + cameraY};
+}
+
+function findPointer(event) {
+  const rect = canvas.getBoundingClientRect();
+  if(overhead)return planPointer(event.clientX-rect.left,event.clientY-rect.top);
+  return screenToWorld(event.clientX - rect.left, event.clientY - rect.top);
+}
+
+function hullSummary() {
+  const biggest = bodies.reduce((largest, body) => (body.end - body.start > largest.end - largest.start ? body : largest));
+  const flooded = sections.reduce((sum, section, i) => sum + section.water * (boundary(i + 1) - boundary(i)), 0) / LENGTH;
+  const deepest = Math.max(...bodies.map(body => body.y));
+  const underwater = bodies.every(fullySubmerged);
+  const focus = underwater ? biggest : bodies.reduce((shallowest, body) => body.y < shallowest.y ? body : shallowest);
+  const status = underwater ? ['Coulé', 'sunk'] : bodies.length > 1 ? ['Coque séparée', 'warning'] :
+    flooded > .51 ? ['Naufrage en cours', 'warning'] : spillways.some(Boolean) ? ['Débordement', 'warning'] :
+    sections.some(section => section.hole > .03) || flooded > .02 ? ['Inondation en cours', 'warning'] :
+    scenarioArmed ? ['Iceberg en approche', 'warning'] : ['À flot', 'normal'];
+  return {flooded, deepest, biggest, focus, status};
+}
+
+function updateHud() {
+  const {flooded, focus, status} = hullSummary();
+  const flood = Math.round(flooded * 100);
+  const angle = Math.round(focus.angle * 180 / Math.PI);
+  const depth = Math.round(Math.max(0, focus.y) * METERS);
+  $('flood').innerHTML = `${flood} <small>%</small>`;
+  $('flood-bar').style.width = `${flood}%`;
+  $('angle').innerHTML = `${angle} <small>°</small>`;
+  $('depth').innerHTML = `${depth.toLocaleString('fr-FR')} <small>m</small>`;
+  $('elapsed').textContent = formatClock(simTime);
+  $('heel-label').textContent='Gîte '+Math.round((focus.roll??0)*180/Math.PI)+'°';
+  const heel = Math.round((focus.roll || 0) * 180 / Math.PI);
+  $('dial-heel').textContent = heel+'°';
+  $('dial-water').textContent = flood+' %';
+  $('heel-needle').style.setProperty('--needle',clamp(heel*2,-80,80)+'deg');
+  $('water-needle').style.setProperty('--needle',(-80+1.6*flood)+'deg');
+  for(const lever of document.querySelectorAll('[data-link]')){
+    const input=$(lever.dataset.link);
+    lever.setAttribute('aria-pressed',String(input.type==='checkbox'?input.checked:input.value==='1'));
+  }
+  const load = Math.round(clamp(Math.max(...bodies.map(body => body.strain ?? 0)), 0, 1) * 100);
+  $('hull-load').innerHTML = `${load} <small>%</small>`;
+  $('load-bar').style.width = `${load}%`;
+  if ($('state-label').textContent !== status[0]) $('state-label').textContent = status[0];
+  $('ship-status').dataset.level = status[1];
+  updateEvacuationHud();
+  updateSystemsHud();
+}
+
+
+function updateCompartment(body, index, dt) {
+  const section = sections[index];
+  const x = centerOf(index);
+  const breach = worldPoint(body, x, section.breachY);
+  const deck = worldPoint(body, x, hullTop(x) + 5);
+  const heelDepth=Math.sin(body.roll??0)*profiles[shipId].beam*(section.side??.65);
+  const externalHead = Math.max(0, breach.y + heelDepth - waterAt(breach.x));
+  const internalSurface = worldPoint(body, x, waterLevels(body, index).center).y;
+  const internalHead = section.water > .001 ? Math.max(0, breach.y - internalSurface) : 0;
+  section.pressure = externalHead - internalHead;
+  const openingArea = (section.breachProfiles ?? []).reduce((sum, profile) => sum + Math.PI * profile.radius * profile.radius, 0);
+  const aperture = clamp(Math.max(section.hole, openingArea / 360), 0, 1.15) * (1 - .86 * (section.foam ?? 0));
+  const rate = aperture * Math.sign(section.pressure) * Math.min(.024, Math.sqrt(Math.abs(section.pressure)) * .0016);
+  section.stream = Math.abs(rate) > .0001 ? Math.sign(rate) * clamp(Math.abs(rate) * 85, .12, 1) : 0;
+  section.water += rate * dt / capacity(index);
+  if (section.stream > 0 && Math.random() < dt * section.stream * 4) addParticle(breach.x, breach.y, 'bubble', 1, .36);
+  if (section.stream < 0 && breach.y < waterAt(breach.x) && Math.random() < dt * -section.stream * 5) addParticle(breach.x, breach.y, 'drain', 1, .36);
+  const overtopping = deck.y + Math.abs(Math.sin(body.roll??0))*profiles[shipId].beam - waterAt(deck.x) - 8;
+  if (overtopping > 0) section.water += Math.min(.029, overtopping * (body.sinking ? .00026 : .000064)) * dt;
+  section.foam = Math.max(0, (section.foam ?? 0) - dt * .0015);
+  if (bilgeOn && generatorOK && !body.sinking) section.water -= dt * .0065;
+  section.water = clamp(section.water, 0, 1);
+}
+
+function displacedDepth(body, x) {
+  const reserveDeck = hullTop(x) - 30;
+  const top = worldPoint(body, x, reserveDeck);
+  const bottom = worldPoint(body, x, hullBottom(x));
+  const surface = waterAt((top.x + bottom.x) / 2);
+  const height = Math.max(.01, bottom.y - top.y);
+  return clamp((bottom.y - surface) / height, 0, 1) * (hullBottom(x) - reserveDeck);
+}
+
+function hydrostaticLoads(body) {
+  const span = boundary(body.end) - boundary(body.start);
+  let water = 0, heave = 0, trim = 0, moment = 0, shear = 0, peak = 0, weakest = null;
+  const forces = [];
+  for (let index = body.start; index < body.end; index++) {
+    const first = boundary(index), width = boundary(index + 1) - first;
+    const weight = width / span;
+    const fill = sections[index].water;
+    const localX = centerOf(index);
+    const lever = (localX - midpoint(body)) / (span / 2);
+    let extraLift = 0;
+    for (const offset of [.21, .5, .79]) {
+      const x = first + offset * width;
+      const dry = Math.max(0, hullBottom(x) + INITIAL_Y);
+      extraLift += (displacedDepth(body, x) - dry) / 3;
+    }
+    const load = fill * (body.end - body.start === TOTAL ? 107 : 114);
+    const net = load - extraLift;
+    water += fill * weight;
+    heave += net * weight;
+    trim += (load - extraLift * .58) * lever * weight;
+    moment += fill * lever * weight;
+    forces.push({net, weight});
+  }
+  let bending = 0;
+  for (const [offset, {net, weight}] of forces.entries()) {
+    shear += (net - heave) * weight;
+    bending += shear * weight;
+    const edge = body.start + offset + 1;
+    if (edge >= body.end || Math.abs(bending) <= peak) continue;
+    peak = Math.abs(bending);
+    weakest = edge;
+  }
+  return {water, heave, trim, moment, peak, weakest};
+}
+
+function navigateBody(body, loads, dt) {
+  const {water, heave, trim, peak} = loads;
+  const isGrabbed = drag?.body === body && pointer;
+  const span = boundary(body.end) - boundary(body.start);
+  const movingWater = body.grounded ? 0 : seaCurrent * (body.y > 110 ? 2.4 : 7.2);
+  const mass = (1 + water * .90) * profiles[shipId].stability;
+  if (!body.sinking && water > .65 && fullySubmerged(body)) {
+    body.sinking = true;
+    body.landingX = clamp(body.x + (body.spread ?? 0) * 85, -2400, 2400);
+  }
+  const demand = clamp(peak / 13 + Math.max(0, Math.abs(body.angle) - .19) * .80, 0, 1.3);
+  body.strain = lerp(body.strain ?? 0, demand, Math.min(1, dt * .29));
+  body.fatigue = clamp((body.fatigue ?? 0) + (demand > .67 ? (demand - .67) * .041 : -.018) * dt, 0, 1.1);
+
+  const righting = body.angle * (2.35 + 18 * body.angle * body.angle) * (1 - Math.min(.72, water * .88));
+  const torque = body.sinking ? -body.angle * 1.5 : clamp(trim * .22 * (LENGTH / Math.max(275, span)) - righting + rudder * Math.min(.55, Math.abs(body.vx) * .026), -4.3, 4.3);
+  body.av += (torque / mass - body.av * (body.sinking ? 1.36 : 1.69)) * dt;
+  body.angle = clamp(body.angle + body.av * dt, -1.485, 1.485);
+  if (Math.abs(body.angle) >= 1.485 && Math.sign(body.angle) === Math.sign(body.av)) body.av *= -.20;
+  if (isGrabbed) {
+    body.vx += ((pointer.x - drag.offsetX - body.x) * (8 + 14 * strength) - body.vx * 5.8) * dt;
+    body.vy += ((pointer.y - drag.offsetY - body.y) * (8 + 14 * strength) - body.vy * 5.8) * dt;
+  } else {
+    const dragX = body.vx - movingWater;
+    const propulsion = generatorOK && body.end - body.start === TOTAL && !body.sinking ? throttle * (22 - 16 * water) : 0;
+    const drift = body.sinking && !body.grounded ? clamp((body.landingX - body.x) * .027, -2.5, 2.5) : 0;
+    const anchorBrake = anchored && !body.sinking ? -body.vx * 1.25 : 0;
+    body.vx += (propulsion + drift + anchorBrake - dragX * (.70 + .006 * Math.abs(dragX))) * dt;
+    const downward = body.sinking ? 199 + 25 * water : clamp(heave * 3.05, -90, 95) / mass;
+    const resistance = body.sinking ? .94 + Math.abs(body.vy) * .009 : 2.15 + .013 * Math.abs(body.vy);
+    body.vy += (downward - resistance * body.vy) * dt;
+  }
+  body.y += body.vy * dt;
+  body.x = clamp(body.x + body.vx * dt, -2400, 2400);
+  if (Math.abs(body.x) === 2400 && Math.sign(body.x) === Math.sign(body.vx)) body.vx = 0;
+  if (body.y > FLOOR - span / 2 - 62) settleOnSeabed(body);
+}
+
+function settleOnSeabed(body) {
+  const start = boundary(body.start), end = boundary(body.end);
+  let contact = 0, at = midpoint(body);
+  for (let sample = 0; sample <= 16; sample++) {
+    const x = lerp(start, end, sample / 16);
+    for (const height of [hullBottom(x), hullTop(x)]) {
+      const point = worldPoint(body, x, height);
+      const penetration = point.y - seabedHeight(point.x);
+      if (penetration > contact) { contact = penetration; at = x; }
+    }
+  }
+  if (!contact) return;
+  body.y -= contact;
+  if (body.vy > 0) {
+    const lever = (at - midpoint(body)) / Math.max(100, end - start);
+    body.av -= clamp(body.vy * lever * .006, -.45, .45);
+    body.vy *= -.10;
+    body.vx *= .89;
+  }
+  if (!body.grounded) logEvent('Un morceau de coque a atteint le fond.');
+  body.grounded = true;
+}
+
+function seabedHeight(x) {
+  return FLOOR + Math.sin(x / 126) * 9 + Math.sin(x / 48) * 3;
+}
+
+
+const evacuationLayouts = {
+  titanic: {stations: [-186, -156, -126, -95, 82, 112, 142, 172], y: -77.5, seats: 6},
+  carpathia: {stations: [-144, -113, -78, 70, 103, 134], y: -72.5, seats: 6}
+};
+const passengerCoats = ['#ddb282', '#9bb8a5', '#b7988a', '#94b1c7', '#c6bf96'];
+let lifeboats = [], passengers = [], alarmAt = null;
+
+function resetEvacuation() {
+  const {stations, y, seats} = evacuationLayouts[shipId];
+  alarmAt = null;
+  lifeboats = stations.map((x, index) => ({index, x, y, seats, party: [], state: 'ready', drop: 0, direction: x < 0 ? -1 : 1}));
+  passengers = lifeboats.flatMap(boat => Array.from({length: seats}, (_, group) => {
+    const id = boat.index * seats + group;
+    const offset = (group - 2.5) * 12 + (boat.x < 0 ? -18 : 18);
+    return {id, x: boat.x + offset, wake: .35 + (id * .947 % 7), pace: 12 + id * 13 % 11,
+      lane: (id % 3) * 2, color: passengerCoats[id % passengerCoats.length], target: null, state: 'deck'};
+  }));
+}
+
+function deckBody(x) {
+  return bodies.find(body => x >= boundary(body.start) && x < boundary(body.end));
+}
+
+function davitPoint(boat, body = deckBody(boat.x)) {
+  return body ? worldPoint(body, boat.x, boat.y) : null;
+}
+
+function deckHeight(x) {
+  const {y} = evacuationLayouts[shipId];
+  return y + clamp((Math.abs(x) - 167) * .20, -2, 20);
+}
+
+function boatCanLower(boat) {
+  if (alarmAt === null || boat.state !== 'ready') return false;
+  const anchor = davitPoint(boat);
+  return anchor !== null && anchor.y < waterAt(anchor.x) - 4;
+}
+
+function startLowering(boat) {
+  if (!boat || !boatCanLower(boat)) return false;
+  boat.state = 'lowering';
+  boat.drop = 0;
+  logEvent(`Mise à l’eau du canot ${boat.index + 1} (${boat.party.length} à bord).`);
+  for (const passenger of passengers) if (passenger.target === boat && passenger.state === 'deck') passenger.target = null;
+  updateEvacuationHud();
+  return true;
+}
+
+function launchReadyBoat() {
+  const loaded = lifeboats.filter(boat => boat.party.length > 0 && boatCanLower(boat));
+  loaded.sort((a, b) => b.party.length - a.party.length || davitPoint(b).y - davitPoint(a).y);
+  return startLowering(loaded[0]);
+}
+
+function lifeboatAt(point) {
+  let best = null, distance = Infinity;
+  for (const boat of lifeboats) {
+    if (boat.state !== 'ready') continue;
+    const anchor = davitPoint(boat);
+    if (!anchor) continue;
+    const delta = Math.hypot(anchor.x - point.x, anchor.y - point.y);
+    if (delta < distance && delta < 18 / Math.sqrt(zoom)) {
+      best = boat;
+      distance = delta;
+    }
+  }
+  return best;
+}
+
+function updateEvacuation(dt) {
+  if (alarmAt === null && (sections.some(section => section.water > .045) || bodies.length > 1)) alarmAt = simTime;
+  if (alarmAt === null) return;
+
+  for (const boat of lifeboats) {
+    if (boat.state === 'afloat') {
+      boat.position.x += (boat.direction * boat.speed + seaCurrent * 8) * dt;
+      boat.speed = lerp(boat.speed, 7, dt * .08);
+      boat.position.y = waterAt(boat.position.x) - 1;
+      continue;
+    }
+    if (boat.state === 'closed') continue;
+    const anchor = davitPoint(boat);
+    if (!anchor) continue;
+    if (boat.state === 'ready') {
+      if (anchor.y >= waterAt(anchor.x) - 1) {
+        boat.state = 'closed';
+        for (const passenger of boat.party) {
+          passenger.state = 'deck';
+          passenger.target = null;
+          passenger.x = boat.x;
+        }
+        boat.party = [];
+      }
+      continue;
+    }
+    boat.drop += (13 + boat.party.length * .65) * dt;
+    const x = anchor.x + boat.direction * Math.min(boat.drop * .18, 21);
+    const water = waterAt(x);
+    boat.position = {x, y: Math.min(water - 1, anchor.y + boat.drop)};
+    if (boat.position.y >= water - 1) {
+      boat.state = 'afloat';
+      boat.speed = 14;
+      for (const passenger of boat.party) passenger.state = 'safe';
+      addParticle(x, water, 'splash', 12, .55);
+    }
+  }
+
+  const booked = lifeboats.map(boat => boat.party.length);
+  for (const passenger of passengers) {
+    if (passenger.state === 'deck' && passenger.target) booked[passenger.target.index]++;
+  }
+  for (const passenger of passengers) {
+    if (passenger.state !== 'deck' || simTime < alarmAt + passenger.wake) continue;
+    const body = deckBody(passenger.x);
+    if (!body) continue;
+    let target = passenger.target;
+    if (target && (target.state !== 'ready' || deckBody(target.x) !== body)) {
+      booked[target.index]--;
+      passenger.target = target = null;
+    }
+    if (!target) {
+      for (const boat of lifeboats) {
+        if (booked[boat.index] >= boat.seats || deckBody(boat.x) !== body || !boatCanLower(boat)) continue;
+        if (!target || Math.abs(boat.x - passenger.x) < Math.abs(target.x - passenger.x)) target = boat;
+      }
+      if (!target) continue;
+      passenger.target = target;
+      booked[target.index]++;
+    }
+    const deck = worldPoint(body, passenger.x, deckHeight(passenger.x));
+    if (deck.y > waterAt(deck.x) + 8) continue;
+    const distance = target.x - passenger.x;
+    passenger.x += clamp(distance, -passenger.pace * dt, passenger.pace * dt);
+    if (Math.abs(target.x - passenger.x) < 1.2 && target.party.length < target.seats) {
+      passenger.state = 'aboard';
+      passenger.target = null;
+      target.party.push(passenger);
+    }
+  }
+}
+
+function updateEvacuationHud() {
+  const safe = passengers.filter(passenger => passenger.state === 'safe').length;
+  const launched = lifeboats.filter(boat => boat.state === 'afloat').length;
+  const ready = lifeboats.filter(boat => boat.party.length > 0 && boatCanLower(boat)).length;
+  const lowering = lifeboats.some(boat => boat.state === 'lowering');
+  const status = safe === passengers.length ? 'Évacuation terminée' : alarmAt === null ? 'En attente' :
+    ready ? `${ready} canot${ready > 1 ? 's prêts' : ' prêt'}` : lowering ? 'Mise à l’eau en cours' :
+    lifeboats.some(boatCanLower) ? 'Embarquement' : 'Aucun canot disponible';
+  if ($('evac-status').textContent !== status) $('evac-status').textContent = status;
+  $('evac-safe').textContent = `${safe}/${passengers.length}`;
+  $('evac-launched').textContent = `${launched}/${lifeboats.length}`;
+  $('launch-boat').disabled = ready === 0;
+}
+
+function drawPassenger(passenger, x, y, scale = 1, walking = false) {
+  const stride = walking ? Math.sin(simTime * 15 + passenger.id) * 2.4 : 0;
+  line(x - .8 * scale, y - 3.9 * scale, x - (1.45 + stride) * scale, y, '#263538', 1.2 * scale);
+  line(x + .65 * scale, y - 3.9 * scale, x + (1.45 + stride) * scale, y, '#263538', 1.2 * scale);
+  line(x, y - 4.4 * scale, x, y - 8.8 * scale, passenger.color, 3.5 * scale);
+  if (alarmAt !== null) rect(x - 1.55 * scale, y - 7.8 * scale, 3.1 * scale, 2.7 * scale, '#ef9e52');
+  ellipse(x, y - 10.7 * scale, 1.5 * scale, 1.65 * scale, '#eee0c7');
+}
+
+function drawLifeboat(boat, point, angle) {
+  ctx.save();
+  ctx.translate(point.x, point.y);
+  ctx.rotate(angle);
+  if (boat.state === 'afloat') {
+    line(-15, 1, 15, 1, '#a5e2dc7a', .9);
+    const stroke = Math.sin(simTime * 3.2 + boat.index) * 4;
+    line(-4, -3, -10 - stroke, 5, '#d2b789', 1.05);
+    line(5, -3, 12 + stroke, 5, '#d2b789', 1.05);
+  }
+  pathFill([[-11, -4], [11, -4], [8, 2], [-7, 2]], '#ded8b7', '#746752', .9);
+  line(-9, -2, 9, -2, '#fbefc9', 1.1);
+  for (const [index, passenger] of boat.party.entries()) {
+    const x = -7 + index * 2.7;
+    rect(x - .7, -6, 1.4, 2.4, '#ed9b57');
+    ellipse(x, -6.85, .85, .9, passenger.color);
+  }
+  if (boat.state === 'ready' && boatCanLower(boat) && (tools[selected]?.[0] === 'boat' || boat.party.length > 0)) {
+    const color = boat.party.length === boat.seats ? '#eaf4a2' : '#b9d6c8';
+    line(-8, -13, 8, -13, color, 1);
+    if (boat.party.length > 0) {
+      ctx.font = 'bold 8px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = color;
+      ctx.fillText(`${boat.party.length}/${boat.seats}`, 0, -17);
+      ctx.textAlign = 'start';
+    }
+  }
+  ctx.restore();
+}
+
+function drawEvacuation() {
+  for (const passenger of passengers) {
+    if (passenger.state !== 'deck') continue;
+    const body = deckBody(passenger.x);
+    if (!body) continue;
+    const point = worldPoint(body, passenger.x, deckHeight(passenger.x) - passenger.lane);
+    if (point.y < waterAt(point.x) + 9) drawPassenger(passenger, point.x, point.y, .8, passenger.target !== null);
+  }
+  for (const boat of lifeboats) {
+    if (boat.state === 'closed') continue;
+    const body = deckBody(boat.x);
+    const anchor = davitPoint(boat, body);
+    if (!anchor) continue;
+    if (boat.state !== 'afloat') {
+      const left = worldPoint(body, boat.x - 9, boat.y - 8);
+      const right = worldPoint(body, boat.x + 9, boat.y - 8);
+      const point = boat.position ?? anchor;
+      if (boat.state === 'lowering') {
+        line(left.x, left.y, point.x - 8, point.y - 4, '#332d2b', 2.2);
+        line(right.x, right.y, point.x + 8, point.y - 4, '#332d2b', 2.2);
+      }
+      line(left.x, left.y, point.x - 8, point.y - 4, '#e0ceac', .95);
+      line(right.x, right.y, point.x + 8, point.y - 4, '#e0ceac', .95);
+    }
+    const point = boat.position ?? anchor;
+    const angle = boat.state === 'ready' ? body.angle : boat.state === 'afloat' ? Math.sin(simTime * 2.2 + boat.x) * .075 : 0;
+    drawLifeboat(boat, point, angle);
+  }
+}
+
+
+const weatherProfiles = {
+  calm: {label: 'Mer calme', swell: 0}, swell: {label: 'Houle', swell: 17},
+  storm: {label: 'Tempête', swell: 44}, fog: {label: 'Brouillard', swell: 7}
+};
+const lightProfiles = {night: 'Nuit', dawn: 'Crépuscule', day: 'Jour'};
+let weatherMode = 'calm', lightMode = 'day';
+let seaCurrent = 0;
+let throttle = 0, doorsClosed = true, bilgeOn = false, lampsOn = true, autoRescue = false, generatorOK = true;
+let rudder = 0, anchored = false;
+let cameraFollow = true, cameraX = 0, inspected = null;
+let journalKeys = new Set();
+
+function formatClock(time) {
+  const seconds = Math.floor(time);
+  return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+function logEvent(message, key) {
+  if (key && journalKeys.has(key)) return;
+  if (key) journalKeys.add(key);
+  const entry = document.createElement('li');
+  const clock = document.createElement('time');
+  clock.textContent = formatClock(simTime);
+  entry.append(clock, document.createTextNode(message));
+  const list = $('ship-log');
+  list.prepend(entry);
+  if (list.children.length > 22) list.lastElementChild.remove();
+}
+
+function setConditions(weather, light = lightMode) {
+  weatherMode = weather;
+  lightMode = light;
+  $('weather').value = weather;
+  $('lighting').value = light;
+  $('scene-weather').textContent = `${weatherProfiles[weather].label} · ${lightProfiles[light]}`;
+}
+
+function resetSystems() {
+  seaCurrent = 0;
+  $('current').value = '0';
+  throttle = 0;
+  doorsClosed = true;
+  bilgeOn = false;
+  lampsOn = true;
+  autoRescue = false;
+  generatorOK = true;
+  rudder = 0;
+  anchored = false;
+  cameraX = 0;
+  inspected = null;
+  $('throttle').value = '0';
+  $('doors').checked = true;
+  $('pumps').checked = false;
+  $('lights').checked = true;
+  $('auto-rescue').checked = false;
+  journalKeys = new Set();
+  $('ship-log').replaceChildren();
+  logEvent(`${ships[shipId].name} prêt.`);
+  const strip = $('compartment-strip');
+  strip.replaceChildren();
+  for (let i = 0; i < TOTAL; i++) {
+    const button = document.createElement('button');
+    button.className = 'compartment-cell';
+    button.type = 'button';
+    button.textContent = compartmentNumber(i);
+    button.setAttribute('aria-label', `Compartiment ${compartmentNumber(i)}`);
+    button.addEventListener('click', () => inspectSection(i));
+    strip.append(button);
+  }
+}
+
+const compartmentNumber = index => shipId === 'titanic' ? TOTAL - index : index + 1;
+const effectiveCrest = edge => doorsClosed ? bulkheadCrest(edge) - (sections[edge - 1]?.bulkheadDamage ?? 0) * 25 : wellBottom - 8;
+const lightsWorking = () => lampsOn && generatorOK;
+
+function inspectSection(index) {
+  inspected = index;
+  if (!cutaway) toggleCutaway();
+  updateSystemsHud();
+}
+
+function dispatchScenario(name) {
+  if (name === 'iceberg') {
+    setConditions('calm');
+    startScenario();
+    logEvent('Un iceberg dérive vers la proue.');
+    return;
+  }
+  resetSimulation();
+  setPaused(false);
+  setConditions(name === 'storm' ? 'storm' : 'calm', name === 'storm' ? 'dawn' : lightMode);
+  if (name === 'storm') {
+    logEvent('Le navire entre dans une zone de tempête.');
+  } else if (name === 'flood') {
+    [1, 2, TOTAL - 4, TOTAL - 3].forEach(index => openBreach(index, 36, .82));
+    logEvent('Des voies d’eau sont signalées à l’avant et à l’arrière.');
+    if (!cutaway) toggleCutaway();
+  } else {
+    alarmAt = simTime;
+    logEvent('Exercice d’évacuation. Les passagers rejoignent les canots.', 'alarm');
+  }
+  updateHud();
+}
+
+function advanceSystems(dt) {
+  const generatorIndex = shipId === 'titanic' ? 3 : 4;
+  for (let i = 0; i < TOTAL; i++) {
+    const section = sections[i];
+    section.fire = clamp(section.fire ?? 0, 0, 1);
+    if (section.fire <= 0) continue;
+    if (section.water > .32) section.fire = Math.max(0, section.fire - dt * (.11 + section.water * .15));
+    else section.fire = clamp(section.fire + dt * .014, 0, 1);
+    if (Math.random() < dt * section.fire * 2.5) addParticle(centerOf(i), -28, 'smoke', 1, .2 + section.fire * .3);
+    const neighbor = i + (Math.random() < .5 ? -1 : 1);
+    if (section.fire > .72 && neighbor >= 0 && neighbor < TOTAL && sections[neighbor].water < .2 && (!doorsClosed || Math.random() < .08)) {
+      sections[neighbor].fire = Math.max(sections[neighbor].fire ?? 0, section.fire * .34);
+    }
+    if (section.fire > .78) section.bulkheadDamage = clamp(section.bulkheadDamage + dt * .002, 0, 1);
+    if (i === generatorIndex && section.fire > .53 && generatorOK) { generatorOK = false; logEvent('Un feu coupe le générateur.'); }
+  }
+  if (generatorOK && (sections[generatorIndex].water > .66 || bodies.every(fullySubmerged))) {
+    generatorOK = false;
+    logEvent('Panne de courant. Les machines et les pompes s’arrêtent.', 'outage');
+  }
+  if (alarmAt !== null) logEvent('Le rassemblement des passagers a commencé.', 'alarm');
+  if (doorsClosed && spillways.some(flow => Math.abs(flow) > .14)) logEvent('L’eau passe par-dessus une cloison étanche.', 'spill');
+  if (bodies.some(body => (body.strain ?? 0) > .73)) logEvent('La coque subit de fortes contraintes.', 'strain');
+  if (autoRescue) {
+    for (const boat of lifeboats) if (boat.party.length === boat.seats && boatCanLower(boat)) startLowering(boat);
+  }
+}
+
+function updateSystemsHud() {
+  const power = generatorOK ? 'Courant disponible' : 'Panne de courant';
+  if ($('power-label').textContent !== power) $('power-label').textContent = power;
+  $('engine-label').textContent = `${Math.round(hullSummary().focus.vx * METERS * 1.94)} nd`;
+  if (!cutaway) return;
+  for (const [i, cell] of Array.from($('compartment-strip').children).entries()) {
+    cell.style.setProperty('--fill', `${Math.round(sections[i].water * 100)}%`);
+    cell.dataset.damaged = sections[i].hole > .04 ? 'true' : 'false';
+    cell.setAttribute('aria-pressed', String(inspected === i));
+  }
+  if (inspected === null) {
+    $('inspection').textContent = 'Choisis un compartiment sur la carte ou utilise Inspection sur la coque.';
+    return;
+  }
+  const section = sections[inspected];
+  const pressure = Math.round(Math.abs(section.pressure) * 3.43);
+  const head = section.hole > .04 ? ` · ${pressure ? `${pressure} kPa ${section.pressure < 0 ? 'vers la mer' : 'vers la cale'}` : 'Pression équilibrée'}` : '';
+  $('inspection').textContent = `Compartiment ${compartmentNumber(inspected)} · ${Math.round(section.water * 100)} % d’eau · ${section.hole > .04 ? 'Brèche ouverte' : 'Coque intacte'}${head}`;
+}
+
+function bindSystems() {
+  for (const tab of document.querySelectorAll('[data-panel]')) tab.addEventListener('click', () => showPanel(tab.dataset.panel));
+  for (const id of ['weather', 'lighting']) $(id).addEventListener('change', () => {
+    setConditions($('weather').value, $('lighting').value);
+    logEvent($('scene-weather').textContent);
+  });
+  $('throttle').addEventListener('change', () => {
+    throttle = Number($('throttle').value);
+    logEvent(`Machines ${throttle === 0 ? 'à l’arrêt' : throttle > 0 ? 'en marche avant' : 'en marche arrière'}.`);
+  });
+  $('current').addEventListener('change', () => {
+    seaCurrent = Number($('current').value);
+    logEvent(seaCurrent ? `Courant vers la ${seaCurrent > 0 ? 'proue' : 'poupe'}.` : 'Courant annulé.');
+  });
+  $('doors').addEventListener('change', () => {
+    doorsClosed = $('doors').checked;
+    logEvent(`Portes étanches ${doorsClosed ? 'fermées' : 'ouvertes'}.`);
+  });
+  $('pumps').addEventListener('change', () => {
+    bilgeOn = $('pumps').checked;
+    logEvent(`Pompes de cale ${bilgeOn ? 'activées' : 'arrêtées'}.`);
+  });
+  $('lights').addEventListener('change', () => { lampsOn = $('lights').checked; });
+  $('auto-rescue').addEventListener('change', () => { autoRescue = $('auto-rescue').checked; });
+  $('follow').addEventListener('click', () => {
+    cameraFollow = !cameraFollow;
+    $('follow').setAttribute('aria-pressed', String(cameraFollow));
+  });
+  $('scenario').addEventListener('click', () => dispatchScenario($('scenario-select').value));
+}
+
+function showPanel(panel) {
+  for (const tab of document.querySelectorAll('[data-panel]')) {
+    const active = tab.dataset.panel === panel;
+    tab.setAttribute('aria-pressed', String(active));
+    $(`panel-${tab.dataset.panel}`).hidden = !active;
+  }
+}
+
+
+function seeded(seed) {
+  return () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+}
+
+const randomSky = seeded(1912);
+const stars = Array.from({length: 150}, () => [randomSky(), randomSky(), randomSky(), randomSky()]);
+const ripples = Array.from({length: 210}, () => [randomSky(), randomSky(), randomSky(), randomSky()]);
+const seabed = Array.from({length: 43}, (_, i) => [-1440 + i * 69, 3 + randomSky() * 24]);
+const fullHull = new Path2D();
+fullHull.moveTo(-384, -39);
+fullHull.bezierCurveTo(-377, -4, -358, 25, -327, 44);
+fullHull.quadraticCurveTo(-308, 55, -280, 55);
+fullHull.lineTo(303, 55);
+fullHull.bezierCurveTo(348, 55, 365, 26, 371, 6);
+fullHull.lineTo(384, -39);
+fullHull.quadraticCurveTo(333, -29, 263, -31);
+fullHull.lineTo(-269, -31);
+fullHull.quadraticCurveTo(-330, -31, -384, -39);
+fullHull.closePath();
+
+const carpathiaHull = new Path2D('M-384 -39 C-379 -9 -359 20 -328 37 Q-303 55 -270 55 H303 C345 53 365 29 377 -9 L384 -40 Q333 -27 241 -31 H-254 Q-325 -32 -384 -39Z');
+const extraHulls = {
+  titanic: new Path2D('M-384 -41 Q-382 -20 -357 -12 Q-345 -9 -345 6 L-351 18 Q-343 28 -335 44 Q-329 54 -311 55 H300 Q344 55 363 39 Q374 29 377 10 L384 -43 Q336 -32 267 -31 H-268 Q-331 -31 -384 -41Z'),
+  carpathia: carpathiaHull,
+  britannic: new Path2D('M-384 -42 Q-380 -18 -355 -10 Q-339 -5 -342 13 Q-337 34 -322 48 Q-310 56 -284 56 H299 Q347 55 366 37 Q378 22 380 2 L384 -42 Q334 -30 253 -31 H-254 Q-326 -32 -384 -42Z'),
+  lusitania: new Path2D('M-384 -40 Q-380 -15 -358 -4 Q-341 3 -345 19 Q-333 43 -305 53 Q-291 57 -267 54 H306 Q351 52 371 24 Q381 7 384 -43 Q325 -28 240 -31 H-238 Q-321 -32 -384 -40Z'),
+  mauretania: new Path2D('M-384 -42 Q-376 -17 -354 -6 Q-340 0 -343 18 Q-330 42 -300 53 Q-282 58 -260 54 H308 Q353 54 373 27 Q382 11 384 -44 Q324 -29 245 -31 H-244 Q-322 -32 -384 -42Z'),
+  olympic: new Path2D('M-384 -40 Q-381 -16 -358 -7 Q-341 -3 -345 14 L-350 24 Q-337 43 -324 51 Q-312 56 -285 55 H304 Q350 54 370 31 Q379 16 384 -43 Q331 -31 260 -31 H-260 Q-326 -31 -384 -40Z'),
+  normandie: new Path2D('M-384 -34 Q-380 -12 -357 -3 Q-340 4 -347 22 Q-332 45 -301 54 Q-278 59 -250 55 H306 Q346 53 367 34 Q377 22 378 9 L384 -47 Q330 -30 250 -32 H-246 Q-324 -31 -384 -34Z'),
+  queenmary: new Path2D('M-384 -40 Q-380 -14 -356 -5 Q-338 1 -345 19 Q-333 43 -307 53 Q-289 57 -260 54 H306 Q351 53 372 25 Q381 8 384 -44 Q326 -30 244 -32 H-243 Q-323 -32 -384 -40Z')
+};
+const hullOutline = () => extraHulls[shipId] ?? (shipId === 'carpathia' ? carpathiaHull : fullHull);
+
+const deckBlocks = [
+  [-284, -42, 573, 15, '#bbc1b3', '#bfc5b4'],
+  [-253, -62, 494, 21, '#dbdcd4', '#f2eee1'],
+  [-231, -76, 446, 16, '#e1d9bb', '#eee2bd'],
+  [-198, -91, 401, 15, '#e5e3d8', '#fff6df'],
+  [-174, -103, 341, 12, '#e6dab8', '#f2e3ba'],
+  [170, -109, 78, 25, '#e7dcc0', '#f9e9c9'],
+  [201, -88, 46, 29, '#b7b7a5', '#e7d6a9'],
+  [-260, -71, 35, 11, '#c8c7ad', '#dfd6b4'],
+  [-314, -48, 36, 10, '#cec1a0', '#e8d9af'],
+  [282, -48, 46, 13, '#c8b898', '#e7d7ab']
+];
+const funnels = [-141, -51, 39, 129];
+const carpathiaDeck = [
+  [-309, -45, 615, 16, '#4a5451', '#c2b08b'],
+  [-227, -61, 444, 18, '#d1cdb8', '#eee0bf'],
+  [-186, -78, 368, 18, '#d0c8ac', '#ebd8b1'],
+  [-142, -90, 267, 12, '#c7c1a5', '#ebd8b1'],
+  [119, -102, 58, 27, '#e3d9bb', '#f4e4ba']
+];
+
+function rect(x, y, w, h, color) {
+  ctx.fillStyle = color;
+  ctx.fillRect(x, y, w, h);
+}
+
+function line(x1, y1, x2, y2, color, width = 1) {
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.stroke();
+}
+
+function ellipse(x, y, rx, ry, color, rotation = 0) {
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, rotation, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+function pathFill(points, fill, stroke, width = 1) {
+  ctx.beginPath();
+  ctx.moveTo(points[0][0], points[0][1]);
+  for (const [x, y] of points.slice(1)) ctx.lineTo(x, y);
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = width;
+    ctx.stroke();
+  }
+}
+
+function gradient(stops, top, bottom) {
+  const paint = ctx.createLinearGradient(0, top, 0, Math.max(top + .01, bottom));
+  for (const [offset, color] of stops) paint.addColorStop(offset, color);
+  return paint;
+}
+
+function oceanShape(left, right, bottom) {
+  const shape = new Path2D();
+  shape.moveTo(left, waterAt(left));
+  for (let x = left + 6; x < right; x += 6) shape.lineTo(x, waterAt(x));
+  shape.lineTo(right, waterAt(right));
+  shape.lineTo(right, bottom);
+  shape.lineTo(left, bottom);
+  shape.closePath();
+  return shape;
+}
+
+function drawOcean(left, right, top, bottom, moonX, shape) {
+  const w = right - left;
+  ctx.save();
+  ctx.clip(shape);
+  const colors = sceneColors[lightMode].water;
+  rect(left, Math.max(-130, top), w, bottom - Math.max(-130, top), gradient([[0,colors[0]],[.17,colors[1]],[.43,colors[2]],[1,colors[3]]], -83, 860));
+  const light = ctx.createRadialGradient(moonX, 0, 5, moonX, 3, 190);
+  light.addColorStop(0, '#8baea34a');
+  light.addColorStop(1, '#8baea300');
+  rect(left, -115, w, 315, light);
+  for (const [x, d, length, opacity] of ripples) {
+    const drift = Math.sin(simTime * .27 + x * 33) * (5 + 13 * d);
+    const px = left + x * w + drift;
+    const y = cameraY > 380 ? top + d * (bottom - top) : 2 + d * d * 405;
+    const distance = Math.abs(px - moonX);
+    const bright = distance < 35 + y * .25 && d < .61;
+    const halfLen = 3 + length * (13 + y * .12);
+    const alpha = (.055 + opacity * .14) * (1 - d * .65);
+    if (cameraY > 380) {
+      ellipse(px, y + Math.sin(simTime * .28 + x * 28) * 10, .45 + length * 1.5, .6, `rgba(110,174,184,${alpha})`);
+    } else {
+      line(px - halfLen, y, px + halfLen, y + Math.sin(x * 19) * 1.8,
+        bright ? `rgba(197,221,169,${alpha * 2.2})` : `rgba(111,179,179,${alpha})`, d < .26 ? 1.16 : .65);
+    }
+  }
+  const interval = (zoom < 1 ? 50 : 25) / METERS;
+  const firstTick = Math.max(1, Math.ceil(top / interval));
+  for (let y = firstTick * interval; y < Math.min(bottom, FLOOR); y += interval) {
+    ctx.setLineDash([2, 8]);
+    line(left, y, right, y, '#81afb617', .75);
+    ctx.setLineDash([]);
+    const x = right - 40 / zoom;
+    line(x - 8 / zoom, y, x, y, '#7daabd67', 1 / zoom);
+    ctx.font = `${10 / zoom}px ui-monospace, monospace`;
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#a4c4cb9b';
+    ctx.fillText(`${Math.round(y * METERS)} m`, x - 12 / zoom, y - 4 / zoom);
+    ctx.textAlign = 'start';
+  }
+  if (bottom > FLOOR - 30) {
+    const points = Array.from({length: Math.ceil(w / 32) + 2}, (_, i) => { const x = left - 32 + i * 32; return [x, seabedHeight(x)]; });
+    points.push([right + 1550, Math.max(bottom + 100, FLOOR + 200)], [left - 1550, Math.max(bottom + 100, FLOOR + 200)]);
+    pathFill(points, gradient([[0, '#102c37'], [1, '#081720']], FLOOR - 25, FLOOR + 145), '#4b6d713d');
+    for (const [x, z] of seabed) {
+      if (x < left - 35 || x > right + 35) continue;
+      ellipse(x + 16, FLOOR + z * 1.2, 7 + z * .72, 2 + z * .26, '#2c4c574c', -.09);
+      ellipse(x + 17, FLOOR + z * 1.2 - 2, 5 + z * .68, 1 + z * .2, '#42646a44', -.09);
+    }
+  }
+  ctx.restore();
+}
+
+function drawReflection(body, water) {
+  if (cutaway || !lightsWorking() || lightMode === 'day' || body.y < -38 || body.y > 14 || Math.abs(body.angle) > .22) return;
+  const raw = .16 * (1 - Math.abs(body.angle) * 3);
+  ctx.save();
+  ctx.clip(water);
+  for (let x = boundary(body.start) + 28; x < boundary(body.end) - 18; x += 14) {
+    const spot = worldPoint(body, x, 0);
+    const shimmer = .52 + Math.sin(simTime * 3 + x / 13) * .38;
+    const height = 15 + shimmer * 21;
+    const gold = gradient([[0, `rgba(246,190,119,${raw * shimmer})`], [1, '#dcaf7a00']], 0, height);
+    ellipse(spot.x, height * .45, 3.6 + shimmer * 2, height * .6, gold, -.035);
+  }
+  ctx.restore();
+}
+
+function drawMast(x, top, base, forward) {
+  const mastX = x - 9;
+  line(x, base, mastX, top, '#ac8457', 3.4);
+  line(x + 1, base, mastX + 1, top, '#edd096', .9);
+  line(mastX - 13, top + 32, mastX + 13, top + 32, '#b8a380', 1.5);
+  line(mastX, top + 29, x - 30, base, '#bfc7b678', .65);
+  line(mastX + 1, top + 30, x + 26, base, '#bfc7b678', .65);
+  line(mastX, top, forward ? 349 : -366, -42, '#a3bab76d', .75);
+  ellipse(mastX, top + 1, 1.5, 1.5, '#fff1b7');
+  if (forward) pathFill([[mastX, top + 3], [mastX - 21, top + 4], [mastX - 16, top + 9], [mastX, top + 9]], '#b55d48');
+}
+
+function drawFunnel(x, i, carpathia = false) {
+  const palette = shipId === 'carpathia'
+    ? ['#6b2825','#a93b32','#cc5a45','#762722']
+    : shipId==='normandie'
+      ? ['#8a3028','#ad3c30','#d34a37','#78312d']
+      : ['#765034','#b67a43','#e4b46a','#885a36'];
+  const top = shipId === 'carpathia' ? -151 : -166 + (i === 0 ? 4 : i === 3 ? 3 : 0);
+  const base = shipId === 'carpathia' ? -87 : -101;
+  const lean = shipId === 'normandie' ? -10 : -14;
+  const body = ctx.createLinearGradient(x + lean, 0, x + 37, 0);
+  palette.forEach((color,index)=>body.addColorStop(index/3,color));
+  const funnelsInUse = profiles[shipId].stacks.length;
+  if (i !== 0 || carpathia || shipId==='normandie') {
+    for (let j = 7; j >= 0; j--) {
+      const t = (j + simTime * (i === 3 ? .35 : .71)) % 8;
+      const sx = x + 9 - t * (10 + i) + Math.sin(t + i) * 4;
+      const sy = top - 3 - t * 5.8;
+      const a = (1 - t / 8) * (i === funnelsInUse-1 ? .1 : .22);
+      const r = 7 + t * 3.25;
+      const smoke = ctx.createRadialGradient(sx, sy, 0, sx, sy, r);
+      smoke.addColorStop(0, `rgba(10,20,26,${a})`);
+      smoke.addColorStop(1, '#15273200');
+      ellipse(sx, sy, r, r * .64, smoke, -.2);
+    }
+  }
+  line(x + lean, top + 18, x - 37, base + 6, '#52636a66', .75);
+  line(x + lean + 35, top + 18, x + 55, base + 5, '#52636a66', .75);
+  pathFill([[x, base], [x + lean, top + 7], [x + lean + 33, top + 7], [x + 35, base]], body, '#604c3e', .9);
+  pathFill([[x + lean, top + 11], [x + lean - 2, top], [x + lean + 33, top], [x + lean + 36, top + 11]], '#172127', '#77837c', .8);
+  ellipse(x + lean + 15, top + .4, 17.5, 2.3, '#343c3c');
+  ellipse(x + lean + 15, top - .4, 15.8, 1.3, '#10181b');
+  for(const fraction of [.22,.49,.76]){
+    const y=top+(base-top)*fraction,dx=lean*(1-fraction);
+    line(x+dx,y,x+dx+33,y,fraction<.3?'#ead9b784':'#60483573',.72);
+  }
+  if(shipId==='lusitania'||shipId==='mauretania'||shipId==='normandie'||shipId==='queenmary'){
+    rect(x+lean-1,top+14,34,2,'#242b2c');
+    rect(x+lean+4,top+17,25,1,'#eed0a3ab');
+  }
+  line(x - 1, base - 4, x + 36, base - 4, '#685743', 2.1);
+  if (carpathia) {
+    for (const y of [top + 27, top + 40]) {
+      const shift = lean * (base - y) / (base - top);
+      line(x + shift, y, x + shift + 33, y, '#421f20', 2.3);
+    }
+  }
+}
+
+function drawDeckDetails() {
+  if(shipId!=='titanic' && shipId!=='carpathia'){customDeck();return;}
+  const carpathia = shipId === 'carpathia';
+  const lit = lightsWorking() && lightMode !== 'day';
+  ctx.save();
+  ctx.translate(0, -33);
+  ctx.scale(1, carpathia ? .86 : .78);
+  ctx.translate(0, 33);
+  if(!carpathia){
+    // The aerial hangs between the mastheads, above the funnel stays.
+    ctx.beginPath();ctx.moveTo(-287,-184);ctx.quadraticCurveTo(8,-141,287,-205);
+    ctx.lineWidth=.95;ctx.strokeStyle='#343d40';ctx.stroke();
+    for(const [mast,top,foot] of [[-287,-184,-218],[-287,-154,-370],[287,-205,367],[287,-172,215]]){
+      line(mast,top,foot,-42,'#424640',.78);
+    }
+  }
+  if (carpathia) {
+    for (const [x, y] of [[-277, -166], [-176, -183], [148, -194], [285, -189]]) drawMast(x, y, -39, x > 0);
+    for(const [x,tip] of [[-277,-166],[-176,-183],[148,-194],[285,-189]]){
+      line(x,-43,x+12,tip,'#826b4c',2);
+      line(x+12,tip,x+32,tip+6,'#ad8d5f',1);
+      line(x+28,tip+6,x+28,-48,'#73756b',.72);
+      rect(x-5,-54,17,8,'#505956');
+      rect(x-3,-52,13,2,'#d0bc91');
+    }
+    drawFunnel(12, 0, true);
+  } else {
+    line(-286, -178, 287, -198, '#abbfb846', .55);
+    drawMast(-278, -184, -37, false);
+    drawMast(296, -205, -37, true);
+    for (const [i,x] of profiles[shipId].stacks.entries()) drawFunnel(x,i);
+  }
+
+  for (const [x, y, w, h, color, top] of carpathia ? carpathiaDeck : deckBlocks) {
+    rect(x, y, w, h, gradient([[0,top],[.48,color],[1,'#777c74']],y,y+h));
+    rect(x, y, w, 2.1, top);
+    rect(x, y + h - 2.5, w, 2.5, '#6668619c');
+    rect(x + w - 3, y + 2, 3, h - 2, '#63737065');
+    for (let p = x + 7; p < x + w - 6; p += h > 20 ? 10.7 : 9.5) {
+      const shade = Math.round(p + y) % 8;
+      rect(p, y + 4.1, h > 20 ? 5.2 : 3.8, h > 15 ? 6.6 : 3.9, shade < 2 ? '#30474c' : '#59615a');
+      if (lit && shade !== 1 && shade !== 3) rect(p + .7, y + 4.5, h > 20 ? 3.7 : 2.5, h > 15 ? 4.4 : 2.8, shade < 4 ? '#f1c875' : '#e6aa66');
+    }
+    drawDeckCraft(x,y,w,h,carpathia);
+  }
+  drawLifeboats();
+  for (const x of [-347,-326,271,327]) {
+    rect(x-6,-43,12,4,'#807462');
+    rect(x-3,-49,6,6,'#4f5150');
+    ellipse(x,-49,4,1.4,'#b2a588');
+  }
+  if (!carpathia) {
+    rect(169, -112, 83, 4, '#f2e3ba');
+    for (let x = 174; x < 244; x += 9) rect(x, -104, 5.1, 5, '#30474c');
+    for (const x of [-210, -60, 30, 139]) {
+      line(x, -64, x + 13, -45, '#827c6f', 1.15);
+      for (let y = 0; y < 5; y++) line(x + y * 2.6 - 3, -63 + y * 3.6, x + y * 2.6 + 4, -63 + y * 3.6, '#a09781', .65);
+    }
+  }
+  const deckRail = [[-382, -42], [-321, -37], [-266, -34], [271, -34], [330, -36], [383, -42]];
+  for (let i = 1; i < deckRail.length; i++) {
+    const [a, ay] = deckRail[i - 1], [b, by] = deckRail[i];
+    line(a, ay, b, by, '#ecdfba', 1.4);
+    line(a, ay - 4, b, by - 4, '#d6d1acac', .65);
+    for (let x = a + 3; x < b; x += 8) {
+      const y = lerp(ay, by, (x - a) / (b - a));
+      line(x, y - 4, x, y, '#d5c694be', .65);
+    }
+  }
+  line(-367, -69, -367, -41, '#c6b085', 1.1);
+  pathFill([[-367, -67], [-388, -69], [-386, -59], [-367, -60]], '#8f3a36');
+  rect(-386, -66, 7, 3, '#d8b79b');
+  ctx.restore();
+}
+
+function drawNormalHull() {
+  const outline = hullOutline();
+  const lit = lightsWorking() && lightMode !== 'day';
+  ctx.save();
+  ctx.clip(outline);
+  const bottomPaint=shipId==='britannic'?'#873f3b':shipId==='carpathia'?'#763b39':'#873f3a';
+  rect(-HALF,-45,LENGTH,104,gradient([[0,'#66727a'],[.08,'#353f49'],[.24,'#1c2630'],[.53,'#0b111a'],[.555,'#11161d'],[.57,'#b26348'],[.78,bottomPaint],[1,'#392831']],-43,58));
+  if (shipId === 'titanic') {
+    rect(-HALF, -31, LENGTH, 2.4, '#d8b978');
+    rect(-HALF, -28.2, LENGTH, .8, '#9e8251');
+  } else {
+    rect(-HALF, -32, LENGTH, 2.6, '#d3cab3');
+    rect(-HALF, -29.4, LENGTH, .8, '#9e9b88');
+  }
+  rect(-HALF, 11.4, LENGTH, 1.3, '#e795658f');
+  rect(-HALF, 46, LENGTH, 1.5, '#d7955a33');
+  rect(-HALF, 51, LENGTH, 3, '#211f245e');
+  if(shipId==='britannic'){
+    rect(-384,-43,768,71,gradient([[0,'#f0eddd'],[.48,'#dedccb'],[.78,'#d6d4c3'],[1,'#a49d8b']],-43,28));
+    rect(-384,-9,768,2.5,'#477b61');
+    rect(-384,-6,768,4,'#275e49');
+    rect(-384,-2,768,1,'#f2eddb');
+    rect(-384,27,768,2,'#a75645');
+    for(const x of [-282,-151,-20,111,242]){
+      rect(x-8,-27,16,4.2,'#ad443d');
+      rect(x-2.1,-33,4.2,16,'#ad443d');
+      rect(x-5,-26,10,1.3,'#f5e9d8');
+      rect(x-.65,-31.5,1.3,13,'#f5e9d8');
+    }
+  }
+  drawHullTexture();
+  if(shipId==='britannic'){
+    for(const x of [-282,-151,-20,111,242]){
+      rect(x-8,-27,16,4.2,'#b3423f');
+      rect(x-2.1,-33,4.2,16,'#b3423f');
+    }
+  }
+  // Portholes, anchor recesses and the belt of light that catches the sheer.
+  ctx.fillStyle='#dbc485';
+  ctx.font=shipId==='titanic'||shipId==='britannic'?'bold 8px Georgia, serif':'bold 7px sans-serif';
+  ctx.letterSpacing='1px';
+  ctx.fillText(shipId.toUpperCase(),shipId==='carpathia'?307:320,-22);
+  ctx.fillText(shipId.toUpperCase(),-365,-22);
+  ctx.letterSpacing='0px';
+  // Anchor chain descends from the hawse pipe to the waterline.
+  for(const x of [-354,350]){
+    ctx.beginPath();ctx.moveTo(x,-27);ctx.quadraticCurveTo(x+(x<0?5:-5),-20,x+(x<0?9:-9),-8);
+    ctx.strokeStyle='#20272a';ctx.lineWidth=1.3;ctx.stroke();
+    line(x+(x<0?9:-9),-8,x+(x<0?11:-11),-1,'#51534a',.8);
+  }
+  line(352,-14,346,-2,'#95856d',1.1);
+  ellipse(347,-2,3,2.4,'#080e10');
+  ctx.restore();
+  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = '#99876c8c';
+  ctx.stroke(outline);
+}
+
+function drawCompartments(body) {
+  ctx.save();
+  const outline = hullOutline();
+  ctx.clip(outline);
+  rect(-HALF, -44, LENGTH, 102, '#10232c');
+  const titanic = shipId === 'titanic';
+  for (const y of [-20, -3, 5, 18, 32, 49]) line(-HALF, y, HALF, y, '#5571716a', y === 49 ? 1.5 : .65);
+  for (let i = body.start; i < body.end; i++) {
+    const x = boundary(i);
+    const end = boundary(i + 1);
+    const width = end - x;
+    if (i === inspected) rect(x + 1,-29,width-2,81,'#e9cf7846');
+    const fill = sections[i].water;
+    rect(x + 1, -28, width - 2, 79, i % 2 ? '#61847810' : '#6e998018');
+    if (titanic && i >= 6 && i <= 11) {
+      for (const offset of [-.20, .20]) {
+        const px = centerOf(i) + width * offset;
+        rect(px - 4, 18, 8, 27, '#6f746160');
+        ellipse(px, 37, width * .15, 9.5, '#7279628f');
+        ellipse(px, 37, width * .1, 5.4, '#253b41');
+      }
+    }
+    if (fill > .001) {
+      const level = waterLevels(body, i);
+      const lx = x + .9, rx = end - .9;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(lx, wellTop, rx - lx, wellHeight + 1);
+      ctx.clip();
+      pathFill([[lx, level.left], [rx, level.right], [rx, wellBottom + 150], [lx, wellBottom + 150]],
+        gradient([[0, '#7acbdad9'], [1, '#258bbbd2']], Math.max(wellTop, Math.min(level.left, level.right)), wellBottom));
+      line(lx, level.left, rx, level.right, '#bbf5ef', 1.15);
+      ctx.restore();
+    }
+    if (sections[i].stream > 0) {
+      const y = sections[i].breachY;
+      const length = Math.min(13, width * .27);
+      for (let j = 0; j < 4; j++) {
+        const phase = (simTime * 2.8 + j / 4) % 1;
+        const ax = centerOf(i) + phase * length;
+        const ay = y - 5 * Math.sin(phase * Math.PI) + phase * 3;
+        ellipse(ax, ay, 1.1 + sections[i].stream, 1, '#c2f8f1');
+      }
+    }
+    if (sections[i].fire > .02) {
+      const fire = sections[i].fire, flicker = .82 + Math.sin(simTime * 13 + i * 4) * .18;
+      for (let f=0;f<3;f++) {
+        const fx=centerOf(i)+(f-1)*Math.min(11,width*.19), fy=wellBottom-9-fire*16-flicker*f*2;
+        ellipse(fx,fy,3.8+fire*4,5+fire*7,'#ff76248a',-.16+f*.13);
+        ellipse(fx,fy+2,1.8+fire*2,3+fire*4,'#ffe79ac9',-.16+f*.13);
+      }
+    }
+    ctx.fillStyle = '#d5e9de';
+    ctx.font = 'bold 9px ui-monospace, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(String(titanic ? TOTAL - i : i + 1).padStart(2, '0'), centerOf(i), -16);
+    ctx.textAlign = 'start';
+  }
+  for (let i = body.start + 1; i < body.end; i++) {
+    const x = boundary(i), crest = bulkheadCrest(i), damage=sections[i-1].bulkheadDamage??0;
+    line(x, crest, x, wellBottom, damage>.35?'#c8805e':'#99b3a5', 2.5-damage*.7);
+    if(damage>.28){line(x-4,crest+10,x+3,crest+20,'#df8a63',.8);line(x+3,crest+20,x-2,crest+34,'#df8a63',.8);}
+    if (!doorsClosed) rect(x-1.45,wellBottom-9,2.9,5,'#142e3a');
+    line(x - 3.5, crest, x + 3.5, crest, '#d8d9ae', 1.9);
+    if (titanic) {
+      ctx.font = '7px ui-monospace, monospace';
+      ctx.fillStyle = '#d9d8b2';
+      ctx.fillText(titanicLabels[i - 1], x + 2.5, crest - 3);
+    }
+    const spill = spillways[i];
+    if (!spill) continue;
+    const direction = Math.sign(spill);
+    const receiver = direction > 0 ? i : i - 1;
+    const receivingLevel = waterLevels(body, receiver)[direction > 0 ? 'left' : 'right'];
+    const sill = effectiveCrest(i);
+    const startY = sill - 3 - Math.abs(spill) * 3;
+    const endY = clamp(receivingLevel, sill + 6, wellBottom);
+    ctx.beginPath();
+    ctx.moveTo(x - direction * 7, startY);
+    ctx.quadraticCurveTo(x + direction * 10, startY - 3, x + direction * 11, endY);
+    ctx.strokeStyle = '#5fbedce0';
+    ctx.lineWidth = 2 + Math.abs(spill) * 3.5;
+    ctx.stroke();
+    ctx.setLineDash([2, 5]);
+    ctx.lineDashOffset = -simTime * 30;
+    ctx.strokeStyle = '#d4ffed';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.lineDashOffset = 0;
+    ellipse(x + direction * 11, endY - 1, 3.5 + Math.abs(spill) * 3, 1, '#c5f6eda9');
+  }
+  ctx.restore();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#88b5aa';
+  ctx.stroke(outline);
+}
+
+function drawBreach(i) {
+  const section = sections[i];
+  if (section.hole < .025) return;
+  const profiles = section.breachProfiles?.length ? section.breachProfiles : [{x:centerOf(i),y:section.breachY,radius:3+section.hole*14,seed:i*17,kind:'tear'}];
+  for (const profile of profiles) {
+    if (profile.radius < 2.5) continue;
+    const points = [], count = 18, rx = profile.radius, ry = profile.radius * (.45 + .18 * Math.sin(profile.seed));
+    for (let n = 0; n < count; n++) {
+      const angle = n * Math.PI * 2 / count;
+      const edge = .69 + .29 * Math.sin(n * 7.31 + profile.seed) ** 2 + (n % 3 === 0 ? .18 : 0);
+      points.push([profile.x + Math.cos(angle) * rx * edge, profile.y + Math.sin(angle) * ry * edge]);
+    }
+    ctx.beginPath();ctx.moveTo(...points[0]);for(const point of points.slice(1))ctx.lineTo(...point);ctx.closePath();
+    ctx.fillStyle = profile.kind === 'blast' ? '#442921' : '#6a382b';ctx.fill();
+    ctx.lineJoin='miter';ctx.lineWidth=1.5;ctx.strokeStyle='#e49a65';ctx.stroke();
+    const inner = points.map(([px,py],n)=>[profile.x+(px-profile.x)*(.43+.12*Math.sin(n*3+profile.seed)),profile.y+(py-profile.y)*(.43+.12*Math.sin(n*3+profile.seed))]);
+    ctx.beginPath();ctx.moveTo(...inner[0]);for(const point of inner.slice(1))ctx.lineTo(...point);ctx.closePath();
+    ctx.fillStyle='#06121a';ctx.fill();ctx.strokeStyle='#17282a';ctx.lineWidth=.85;ctx.stroke();
+    for (let n=1;n<points.length;n+=3) {
+      const [px,py]=points[n], [qx,qy]=inner[n];
+      line(px,py,qx,qy,n%2?'#f0b879':'#51392e',.9);
+    }
+    line(profile.x-rx*.82,profile.y-ry*.25,profile.x-rx*.18,profile.y-ry*.46,'#f8cb8c',.75);
+    line(profile.x+rx*.86,profile.y+ry*.19,profile.x+rx*.43,profile.y+ry*.43,'#d58b61',.8);
+  }
+}
+
+function drawBody(body) {
+  ctx.save();
+  ctx.translate(body.x, body.y);
+  ctx.rotate(body.angle);
+  ctx.translate(-midpoint(body), 0);
+  const start = boundary(body.start), end = boundary(body.end);
+  if (bodies.length > 1) {
+    ctx.beginPath();
+    ctx.rect(start - (body.start === 0 ? 37 : 0), -270, end - start + (body.start === 0 || body.end === TOTAL ? 37 : 0), 395);
+    ctx.clip();
+  }
+  drawDeckDetails();
+  if(shipId==='titanic'||shipId==='olympic'||shipId==='britannic') titanicDetail();
+  drawPropulsion(body);
+  if (cutaway) drawCompartments(body);
+  else drawNormalHull();
+  ctx.save();
+  ctx.clip(hullOutline());
+  for (let i = body.start; i < body.end; i++) drawBreach(i);
+  if (body.end < TOTAL) {
+    pathFill([[end - 10, -33], [end, -32], [end - 3, -18], [end, -5], [end - 8, 5], [end - 2, 23], [end - 7, 32], [end, 52], [end - 9, 56]], '#13272d', '#d4986f', 1.4);
+  }
+  if (body.start > 0) {
+    pathFill([[start, -32], [start + 7, -32], [start + 4, -15], [start + 10, -3], [start + 2, 14], [start + 5, 25], [start + 2, 40], [start + 8, 53], [start, 53]], '#13272d', '#d4986f', 1.4);
+  }
+  ctx.restore();
+  for (let i = body.start; i < body.end; i++) {
+    const section=sections[i];
+    if(section.hole<.025||section.pressure<=.2)continue;
+    const openings=section.breachProfiles?.length?section.breachProfiles:[{x:centerOf(i),y:section.breachY,radius:3+section.hole*14}];
+    for(const opening of openings){
+      const pulse=.55+.45*Math.sin(simTime*8+opening.x), side=section.side<0?1:-1;
+      line(opening.x,opening.y,opening.x+side*opening.radius*.42,opening.y-opening.radius*(1.8+pulse*1.1),'#79d7edb4',Math.max(.7,opening.radius*.13));
+      line(opening.x+1,opening.y,opening.x+side*opening.radius*.26,opening.y-opening.radius*(1.45+pulse),'#e1fff1',.6);
+    }
+  }
+  for(let i=body.start;i<body.end;i++)if(sections[i].fire>.04){
+    const power=sections[i].fire, x=centerOf(i), flicker=.8+Math.sin(simTime*12+i*3)*.2;
+    ellipse(x,-60-power*5,3+power*4,5+power*6,'#ff762477',-.18);
+    ellipse(x,-62-power*5,1.3+power*2,3+power*4,'#ffe79ac9',-.14);
+    if(power>.3)ellipse(x-4,-75-power*7,4+power*5,6+power*5,'#71808a40',-.1);
+  }
+  ctx.restore();
+}
+
+function drawIceberg(ice) {
+  ctx.save();
+  ctx.translate(ice.x, waterAt(ice.x));
+  ctx.scale(ice.size, ice.size);
+  const silhouette = [[-.69, .06], [-.52, -.2], [-.33, -.32], [-.14, -.69], [.08, -.58], [.21, -.39], [.37, -.42], [.65, .01], [.57, .36], [.35, .63], [-.12, .7], [-.53, .5]];
+  pathFill(silhouette, '#75a4aa', '#bfe3dc', .018);
+  pathFill([[-.69, .06], [-.52, -.2], [-.33, -.32], [-.14, -.69], [-.02, -.29], [-.27, .04]], '#c0ded7');
+  pathFill([[-.14, -.69], [.08, -.58], [.21, -.39], [.37, -.42], [.65, .01], [.21, -.06], [-.02, -.29]], '#86b9be');
+  pathFill([[-.52, -.2], [-.2, -.23], [-.14, -.69], [-.33, -.32]], '#e2efdd');
+  pathFill([[-.27, .04], [-.02, -.29], [.21, -.06], [.35, .63], [-.12, .7], [-.53, .5]], '#5b929f');
+  pathFill([[.21, -.06], [.65, .01], [.57, .36], [.35, .63]], '#427b8c');
+  ctx.restore();
+}
+
+function drawWaterline(left, right) {
+  for (let layer = 0; layer < 2; layer++) {
+    ctx.beginPath();
+    ctx.moveTo(left, waterAt(left) + layer * 4);
+    for (let x = left + 5; x < right + 5; x += 5) ctx.lineTo(x, waterAt(x) + layer * 4 + Math.sin(x / 37 + simTime) * layer);
+    ctx.lineWidth = layer === 0 ? 1.36 : .62;
+    ctx.strokeStyle = layer === 0 ? `${sceneColors[lightMode].horizon}9f` : '#89c6d450';
+    ctx.stroke();
+  }
+}
+
+function drawParticles() {
+  for (const p of particles) {
+    ctx.globalAlpha = p.life / p.max;
+    if (p.kind === 'smoke') {
+      const radius=p.size*(.8+(1-p.life/p.max)*2.8);
+      ellipse(p.x,p.y,radius*1.3,radius,'#84939a48',-.2);
+    } else if (p.kind === 'bubble') {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * .75, 0, Math.PI * 2);
+      ctx.strokeStyle = '#b7ede4';
+      ctx.lineWidth = .72;
+      ctx.stroke();
+    } else if (p.kind === 'splash' || p.kind === 'drain') {
+      ellipse(p.x, p.y, p.size * .54, p.size * 1.2, '#c1e6dfa9', -.3);
+    } else {
+      line(p.x, p.y, p.x + p.vx * .034, p.y + p.vy * .03, p.kind === 'repair' ? '#def299' : '#fac48b', p.size * .65);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawTarget() {
+  const aim = keyboardAim ?? pointer;
+  if (!aim) return;
+  if (drag?.body) {
+    ctx.setLineDash([4, 5]);
+    line(drag.body.x, drag.body.y, aim.x, aim.y, '#e2eea7', 1.35 / zoom);
+    ctx.setLineDash([]);
+  }
+  const tool = tools[selected][0];
+  const boat = tool === 'boat' ? lifeboatAt(aim) : null;
+  const usable = tool === 'boat' ? boat && boatCanLower(boat) : tool === 'ice' || tool === 'wave' || hitHull(aim);
+  const radius = (7 + strength * 12) / zoom;
+  ctx.beginPath();
+  ctx.arc(aim.x, aim.y, radius, 0, Math.PI * 2);
+  ctx.lineWidth = 1.2 / zoom;
+  ctx.strokeStyle = usable ? '#edf5ab' : '#dce5dfa1';
+  ctx.stroke();
+  line(aim.x - radius - 5, aim.y, aim.x - radius + 4, aim.y, ctx.strokeStyle);
+  line(aim.x + radius - 4, aim.y, aim.x + radius + 5, aim.y, ctx.strokeStyle);
+  line(aim.x, aim.y - radius - 5, aim.x, aim.y - radius + 4, ctx.strokeStyle);
+  line(aim.x, aim.y + radius - 4, aim.x, aim.y + radius + 5, ctx.strokeStyle);
+}
+
+function drawFrame(realDt) {
+  const {focus} = hullSummary();
+  const easing = 1 - Math.exp(-realDt * 4.5);
+  cameraY = lerp(cameraY, cameraFollow ? clamp(focus.y - 72, 0, FLOOR - 45) : 0, easing);
+  cameraX = lerp(cameraX, cameraFollow ? focus.x : 0, easing);
+  if (!canvas.width || !canvas.height) return;
+  if(overhead){drawOverhead();return;}
+  ctx.setTransform(pixelRatio * scale, 0, 0, pixelRatio * scale, 0, 0);
+  ctx.clearRect(0, 0, viewW + 1, viewH + 1);
+  ctx.save();
+  const shake = sceneShake > .01 ? Math.sin(simTime * 65) * sceneShake * 2.1 : 0;
+  ctx.translate(viewW / 2 + shake, originY());
+  ctx.scale(zoom, zoom);
+  ctx.translate(-cameraX, -cameraY);
+  const left = cameraX - viewW / (2 * zoom) - 9, right = cameraX + viewW / (2 * zoom) + 9;
+  const top = cameraY - originY() / zoom - 10, bottom = cameraY + (viewH - originY()) / zoom + 10;
+  const moonX = paintSky(left, right, top, bottom);
+  const water = oceanShape(left, right, Math.max(bottom, 1));
+  drawOcean(left, right, top, bottom, moonX, water);
+  drawMarineLight(left, right, bottom, moonX, water);
+  if (cameraY > 380) {
+    const glow = ctx.createRadialGradient(cameraX, cameraY + 50, 15, cameraX, cameraY + 50, 530);
+    glow.addColorStop(0, '#1b526862');
+    glow.addColorStop(1, '#14334400');
+    rect(left, top, right - left, bottom - top, glow);
+  }
+  for (const body of bodies) { drawReflection(body, water); drawWake(body, water); }
+  for (const ice of icebergs) drawIceberg(ice);
+  for (const body of bodies) drawBody(body);
+  drawEvacuation();
+  ctx.save();
+  ctx.clip(water);
+  const tint = cutaway ? '#22628216' : gradient([[0, '#2c87923d'], [.20, '#155d785e'], [1, '#0d273b94']], -75, 950);
+  rect(left, Math.max(-120, top), right - left, bottom - Math.max(-120, top), tint);
+  ctx.restore();
+  drawWaterline(left, right);
+  drawParticles();
+  drawWeatherEffects(left, right, top, bottom);
+  drawTarget();
+  ctx.restore();
+  const vignette = ctx.createRadialGradient(viewW * .51, viewH * .44, viewW * .17, viewW * .51, viewH * .44, Math.hypot(viewW, viewH) * .60);
+  vignette.addColorStop(0, '#06152400');
+  vignette.addColorStop(1, '#06152485');
+  rect(0, 0, viewW, viewH, vignette);
+}
+
+
+const seaRandom = seeded(14041912);
+const skyWisps = Array.from({length: 53}, () => [seaRandom(), seaRandom(), seaRandom(), seaRandom()]);
+const seaGrain = Array.from({length: 170}, () => [seaRandom(), seaRandom(), seaRandom()]);
+const rainDrops = Array.from({length: 118}, () => [seaRandom(), seaRandom(), seaRandom()]);
+const moonDetails = seaGrain.slice(0,38);
+const cloudTexture = makeCloudTexture();
+const cumulus = Array.from({length: 3}, (_,variant) => {
+  const tile = document.createElement('canvas');
+  tile.width = 400; tile.height = 145;
+  const g = tile.getContext('2d'), random = seeded(1912 + variant);
+  const grain=Array.from({length:4096},()=>random());
+  function noise(x,y){
+    const i=Math.floor(x),j=Math.floor(y),a=x-i,b=y-j;
+    const u=a*a*(3-2*a),v=b*b*(3-2*b);
+    const at=(dx,dy)=>grain[((i+dx)&63)+64*((j+dy)&63)];
+    return lerp(lerp(at(0,0),at(1,0),u),lerp(at(0,1),at(1,1),u),v);
+  }
+  const pixels=g.createImageData(400,145);
+  for(let x=0;x<400;x++)for(let y=0;y<145;y++){
+    const n=noise(x/40,y/35)*.5+noise(x/16,y/14)*.28+noise(x/6,y/6)*.15+noise(x/2,y/2)*.07;
+    const envelope=Math.max(0,Math.sin(Math.PI*x/400))**.58;
+    const top=105-envelope*(45+23*Math.sin(x*.035+variant)+22*Math.sin(x*.009));
+    const bottom=106+envelope*(10+6*Math.sin(x*.025));
+    const density=Math.min(y-top,bottom-y)+(n-.5)*49;
+    const alpha=clamp(density/7,0,1);
+    const shade=clamp(.95-.46*(y-top)/Math.max(1,bottom-top)+(n-.5)*1.4,0,1);
+    const i=(y*400+x)*4;
+    pixels.data[i]=166+88*shade; pixels.data[i+1]=201+53*shade;
+    pixels.data[i+2]=226+29*shade; pixels.data[i+3]=255*alpha*clamp(envelope*3,0,1);
+  }
+  g.putImageData(pixels,0,0);
+  return tile;
+});
+const sceneColors = {
+  night: {sky: ['#080e20', '#10283d', '#20465b', '#5d7889'], halo: '#89b9e077', light: '#e7ecdb', water: ['#316682', '#0e425f', '#102a42', '#030b17'], horizon: '#b2d6e4'},
+  dawn: {sky: ['#171a35', '#35435f', '#845b69', '#e7a778'], halo: '#ffaf6d9c', light: '#ffdfa8', water: ['#7d727e', '#3f566d', '#1a2e46', '#080e1c'], horizon: '#ffe0ac'},
+  day: {sky: ['#258ed5', '#49adeb', '#7ac7f2', '#abdff7'], halo: '#fff5caa1', light: '#fff6d4', water: ['#1588c5', '#08629b', '#06416c', '#051b32'], horizon: '#e4f8f1'}
+};
+
+function makeCloudTexture() {
+  const texture = document.createElement('canvas');
+  texture.width = 480;
+  texture.height = 180;
+  const paint = texture.getContext('2d');
+  const pixels = paint.createImageData(texture.width,texture.height);
+  const hash = (x,y) => {
+    const n = Math.imul(x+21,374761393) ^ Math.imul(y+47,668265263);
+    return (Math.imul(n ^ (n >>> 13),1274126177) >>> 0) / 4294967295;
+  };
+  const sample = (x,y) => {
+    const ix = Math.floor(x), iy = Math.floor(y);
+    const rx = x-ix, ry = y-iy;
+    const u = rx*rx*(3-2*rx), v = ry*ry*(3-2*ry);
+    return lerp(lerp(hash(ix,iy),hash(ix+1,iy),u),lerp(hash(ix,iy+1),hash(ix+1,iy+1),u),v);
+  };
+  for (let y=0;y<texture.height;y++) for (let x=0;x<texture.width;x++) {
+    const u=x/texture.width, v=y/texture.height;
+    const layers = sample(u*8,v*5)*.56 + sample(u*19,v*12)*.30 + sample(u*42,v*27)*.14;
+    const mass = clamp((layers-.38)*2.34,0,1);
+    const edge = Math.sin(v*Math.PI)**.82;
+    const p = (y*texture.width+x)*4;
+    pixels.data[p] = 143 + mass*44;
+    pixels.data[p+1] = 173 + mass*33;
+    pixels.data[p+2] = 193 + mass*34;
+    pixels.data[p+3] = mass*edge*166;
+  }
+  paint.putImageData(pixels,0,0);
+  return texture;
+}
+
+function paintSky(left, right, top, bottom) {
+  const {sky, halo, light} = sceneColors[lightMode];
+  const width = right - left;
+  const h = Math.min(640, Math.max(170, -top));
+  const storm = weatherMode === 'storm';
+  const fog = weatherMode === 'fog';
+  const palette = storm ? ['#080e1e','#162438','#3e4d62','#69727b'] : sky;
+  rect(left, top, width, bottom - top, gradient(palette.map((color, i) => [[0,.44,.78,1][i],color]), -h, 14));
+  if (top > 0) return left + width * .78;
+  const x = left + width * .81;
+  const y = -h * (lightMode === 'dawn' ? .23 : .68);
+  if (!storm && !fog) {
+    const radius = lightMode === 'night' ? 147 : 210;
+    const glow = ctx.createRadialGradient(x, y, 6, x, y, radius);
+    glow.addColorStop(0, halo);
+    glow.addColorStop(.23, `${light}32`);
+    glow.addColorStop(1, `${light}00`);
+    rect(x-radius,y-radius,radius*2,radius*2,glow);
+  }
+  if (lightMode === 'night' && !storm) {
+    for (const [px,py,size,brightness] of stars) {
+      const opacity = (.19 + brightness * .71) * (.22 + py * .78) * (fog ? .29 : 1);
+      ellipse(left + px * width, -h * (py * .88 + .08), .39 + size * .67, .39 + size * .67, `rgba(203,225,245,${opacity})`);
+    }
+  }
+  if (!storm && !fog) {
+    ellipse(x,y, lightMode === 'night' ? 20 : 26, lightMode === 'night' ? 20 : 26, light);
+    if (lightMode === 'night') {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(x,y,20,0,Math.PI*2); ctx.clip();
+      for (const [a,b,size] of moonDetails) ellipse(x-20+a*40,y-20+b*40,1+size*6,1+size*3,`rgba(99,124,139,${.05+size*.17})`,.7);
+      ellipse(x-7,y+3,8,5,'#829aa636',-.6);
+      ctx.restore();
+    }
+  }
+  ctx.save();
+  ctx.globalAlpha = storm ? .85 : lightMode === 'day' ? .61 : .35;
+  ctx.drawImage(cloudTexture,left - ((simTime * 1.6) % 70),-h*.94,width+72,h*.95);
+  ctx.restore();
+  if(lightMode==='day' && !storm && !fog){
+    const drift=(simTime*.0008)%1;
+    for(const [i,offset,height,size] of [[0,.04,.64,.36],[1,.60,.99,.48],[2,.39,.45,.25]]){
+      const w=width*size, px=left+((offset+drift)%1)*width;
+      for(const start of [px-width,px])ctx.drawImage(cumulus[i],start,-h*height,w,w*.34);
+    }
+  }
+  for (const [a,b,c,d] of skyWisps) {
+    const px = left + ((a + simTime * (storm ? .005 : .0008)) % 1) * width;
+    const py = -h * (storm ? b * .76 : b * b * .73) - 2;
+    const wide = 24 + c * (storm ? 310 : 210);
+    const tall = storm ? 5 + c * (9 + b * 17) : 1.2 + b * (5 + c*8);
+    const cloud = ctx.createRadialGradient(px,py,0,px,py,wide);
+    const alpha = storm ? .12 : lightMode === 'day' ? .08 + d*.15 : .025 + d*.09;
+    const rgb = storm ? (d > .4 ? '76,91,108' : '6,12,24') : lightMode === 'day' ? '237,246,246' : lightMode === 'dawn' ? '240,163,133' : '130,161,181';
+    cloud.addColorStop(0, `rgba(${rgb},${alpha})`);
+    cloud.addColorStop(1, `rgba(${rgb},0)`);
+    ellipse(px,py,wide,tall,cloud,-.028);
+  }
+  const mist = gradient([[0,'#89adcc00'],[1,storm ? '#9eb7c23d' : lightMode === 'dawn' ? '#ffbb8552' : '#99c1d744']],-48,1);
+  rect(left,-48,width,50,mist);
+  return x;
+}
+
+function drawMarineLight(left, right, bottom, sunX, shape) {
+  if (cameraY > 760) return;
+  const {light, horizon} = sceneColors[lightMode];
+  const width = right - left;
+  const active = weatherMode !== 'storm' && weatherMode !== 'fog';
+  ctx.save();
+  ctx.clip(shape);
+  if (active) {
+    const shine = ctx.createRadialGradient(sunX, 0, 1, sunX, 0, 193);
+    shine.addColorStop(0, `${light}4a`);
+    shine.addColorStop(.4, `${light}13`);
+    shine.addColorStop(1, `${light}00`);
+    ellipse(sunX, 10, 185, 116, shine);
+    for (const [a,b,c] of seaGrain) {
+      const y = 3 + b*b * 147;
+      const span = 10 + y * .76;
+      const x = sunX + (a*2-1)*span + Math.sin(simTime*1.4 + b*46)*7;
+      const len = 1 + c * (4 + y*.17);
+      const fade = Math.round(clamp((1-b) * (12 + c*104), 0, 255)).toString(16).padStart(2,'0');
+      line(x-len,y,x+len,y,`${horizon}${fade}`, c>.86 ? 1.32 : .83);
+    }
+  }
+  if (active) for (let i=0;i<7;i++) {
+    const x = sunX-143+i*30;
+    const sway = Math.sin(simTime*.36+i)*16;
+    ctx.save();
+    ctx.translate(x,5);
+    ctx.rotate(-.14+ sway*.008);
+    ctx.scale(1,4.2);
+    const ray = ctx.createRadialGradient(0,0,1,0,0,48);
+    ray.addColorStop(0, `${light}18`);
+    ray.addColorStop(1, `${light}00`);
+    ellipse(0,0,48,48,ray);
+    ctx.restore();
+  }
+  const haze = gradient([[0,'#afd6e326'],[.23,'#71b1d023'],[1,'#14416b00']],0,260);
+  rect(left,-4,width,Math.min(bottom+4,266),haze);
+  ctx.restore();
+}
+
+function drawWeatherEffects(left, right, top, bottom) {
+  if (top > 30 || weatherMode === 'calm' || weatherMode === 'swell') return;
+  const width = right - left;
+  if (weatherMode === 'fog') {
+    ctx.fillStyle = gradient([[0,'#a8bfd000'],[.56,'#9aafbd82'],[.76,'#adc9d070'],[1,'#91b2c200']],-155,45);
+    ctx.fillRect(left,-155,width,200);
+    return;
+  }
+  const height = -top + 30;
+  for (const [a,b,c] of rainDrops) {
+    const x = left + ((a + simTime * .037) % 1) * width;
+    const y = top + ((b + simTime * (.32 + c*.25)) % 1) * height;
+    line(x,y,x-4-c*6,y-10-c*14,`rgba(173,216,232,${.08+c*.28})`,.75+c*.65);
+  }
+  const cycle = simTime % 18.4;
+  if (cycle > 15.6 && cycle < 15.81) rect(left,top,width,bottom-top,`rgba(202,227,254,${.27*(1-(cycle-15.6)/.21)})`);
+}
+
+function drawWake(body, shape) {
+  const pace = Math.abs(body.vx);
+  if (pace < 2 || body.y > 6 || body.end - body.start < TOTAL) return;
+  const dir = body.vx > 0 ? -1 : 1;
+  const tail = worldPoint(body, dir * 352, 20);
+  ctx.save();
+  ctx.clip(shape);
+  for (let i=0;i<28;i++) {
+    const t = (i/28 + simTime * .4) % 1;
+    const x = tail.x + dir * t * (110 + pace * 4);
+    const y = waterAt(x) + 3 + t*8;
+    line(x,y,x+dir*(3+t*29),y+1.2,`rgba(201,229,226,${(1-t)*.38})`,1.15);
+  }
+  ctx.restore();
+}
+
+function drawHullTexture() {
+  const vessel=shipId;
+  const traditional=['titanic','olympic','britannic','carpathia','lusitania','mauretania'].includes(vessel);
+  const plateColor=vessel==='britannic'?'#777c714c':'#9eacb140';
+  for(let row=0;row<8;row++){
+    const y=-25+row*10.4;
+    line(-382,y,-369,y+1,plateColor,.65);
+    line(-369,y+1,366,y+1,plateColor,.68);
+    line(366,y+1,382,y,plateColor,.65);
+    line(-382,y+2,382,y+2,'#121b1f26',.48);
+    const stagger=row%2?17:0;
+    for(let x=-354+stagger;x<364;x+=34){
+      line(x,y+2,x,y+10.2,vessel==='britannic'?'#6a71635c':'#090f1680',.7);
+      ellipse(x+1.6,y+3,.52,.52,'#d7c8a05b');
+      ellipse(x+1.6,y+8.9,.52,.52,'#050b116e');
+    }
+  }
+  // Hull openings follow the paint scheme and get smaller towards the fine ends.
+  const lamps=lightsWorking()&&lightMode!=='day';
+  for(let row=0;row<(traditional?2:1);row++){
+    const y=traditional?-12+row*13:-11+row*12;
+    for(let x=-333+(row?9:0);x<345;x+=vessel==='carpathia'?19:vessel==='britannic'?16:14.5){
+      const taper=Math.abs(x)/384;
+      if(taper>.85 && (x%3)>0)continue;
+      const radius=traditional?1.55:1.75;
+      const glowing=lamps&&((Math.floor((x+420)/21)+row*3)%7<2);
+      if(vessel==='normandie'||vessel==='queenmary'){
+        rect(x-2.7,y-1.1,5.4,2.4,glowing?'#ffd896':'#080f17');
+        rect(x-2.1,y-.8,4.2,.7,glowing?'#fff0c4':'#c7d1cb66');
+      }else{
+        ellipse(x,y,radius+1,radius+1,'#b9b1a2');
+        ellipse(x,y,radius,radius,glowing?'#ffd896':'#09131d');
+        ellipse(x-.45,y-.45,.47,.42,'#e2d5be7d');
+      }
+    }
+  }
+  // Strong keel bands and the pale boot topping visible at the waterline.
+  for(const [y,color,width] of [[-30,'#f1dfb8ad',1.25],[-27,'#87785f7c',.72],[14,'#dc86626f',1.15],[17,'#5d31365d',.8],[45,'#d19a7054',.9]]){
+    line(-375,y,375,y,color,width);
+  }
+  // Fine anchor sockets near the stem.
+  for(const x of [-354,350]){
+    ellipse(x,-27,4.2,2.3,'#101820');
+    ellipse(x,-27,2.5,1.3,'#67736f');
+    line(x-2,-30,x+1,-25,'#d1c7ac',.75);
+  }
+  for(const [a,b,c] of seaGrain){
+    const x=-383+a*766,y=-30+b*88;
+    line(x,y,x+(1+c*7),y+.39,y>11?'#ff9a6130':'#acced249',c>.86?.73:.42);
+  }
+}
+
+function drawDeckCraft(x, y, width, height, isCarpathia) {
+  const lit = lightsWorking() && lightMode !== 'day';
+  line(x+2,y+height,x+width-2,y+height,'#253642b0',1.35);
+  for (let n=x+5;n<x+width-5;n+=8) {
+    const px = n+1;
+    if (height >= 17) line(px,y+height*.62,px,y+height-.9,'#78837daf',.66);
+    if (lit && height > 13 && Math.floor(px)%7 < 5) {
+      ellipse(px,y+7,4.8,4.4,'#ffd59023');
+      rect(px-1,y+5.8,2,1.8,'#ffe2aa');
+    }
+  }
+  if (isCarpathia && height > 15) line(x,y+2,x+width,y+2,'#d2c595',.7);
+}
+
+function drawPropulsion(body) {
+  if (body.start !== 0 || cutaway) return;
+  const running = generatorOK && throttle !== 0 && body.end === TOTAL && !body.sinking;
+  const phasing = running ? Math.sin(simTime*15*throttle)*.78 : .76;
+  pathFill([[-338,41],[-317,47],[-315,61],[-327,66],[-337,60]],'#653b36','#b47761',1);
+  line(-342,47,-317,49,'#a2775b',3.2);
+  for (const turn of [0, Math.PI * 2 / 3, Math.PI * 4 / 3]) {
+    const a = turn + phasing;
+    const px = -343 + Math.cos(a)*4.3;
+    const py = 49 + Math.sin(a)*7;
+    ellipse(px,py,2.2,4.2,'#9d7751',-a);
+  }
+  ellipse(-343,49,2.8,2.9,'#bc9864');
+}
+
+
+let overhead = false;
+const profiles = {
+  titanic: {name:'RMS Titanic',year:1912, family:'olympic', stacks:[-141,-51,39,129], beam:41, tiers:[272,247,224,199], color:'#d7a55d', slope:13, mast:286, stability:1},
+  carpathia: {name:'RMS Carpathia',year:1903,family:'cargo', stacks:[12],beam:43,tiers:[275,205,165],color:'#ad5144',slope:12,mast:280,stability:.94},
+  britannic: {name:'HMHS Britannic',year:1915,family:'olympic',stacks:[-141,-51,39,129],beam:43,tiers:[278,252,226,202],color:'#dcbd73',slope:13,mast:286,stability:1.13},
+  lusitania: {name:'RMS Lusitania',year:1907,family:'cunard',stacks:[-145,-55,35,125],beam:43,tiers:[260,225,201,168],color:'#be5947',slope:10,mast:262,stability:.94},
+  mauretania: {name:'RMS Mauretania',year:1907,family:'cunard',stacks:[-150,-63,26,115],beam:43,tiers:[274,240,185,152],color:'#bb513d',slope:15,mast:279,stability:.98},
+  olympic: {name:'RMS Olympic',year:1911,family:'olympic',stacks:[-141,-51,39,129],beam:41,tiers:[271,248,226,196],color:'#d3a05a',slope:13,mast:285,stability:1.02},
+  normandie: {name:'Normandie',year:1935,family:'streamline',stacks:[-120,-5,110],beam:45,tiers:[311,278,246,210,165],color:'#ce553e',slope:10,mast:235,stability:1.19},
+  queenmary: {name:'RMS Queen Mary',year:1936,family:'royal',stacks:[-133,-10,116],beam:43,tiers:[297,267,239,199,145],color:'#b94d3d',slope:16,mast:256,stability:1.17}
+};
+for (const [id,p] of Object.entries(profiles)) {
+  const liner = p.family === 'olympic';
+  ships[id] ??= {name:p.name,zoom:liner ? 1 : p.year>1930 ? 1.08 : .95,
+    widths:liner ? [...ships.titanic.widths] : p.family==='cunard' ? [35,46,56,54,58,60,72,80,69,64,55,52,46,38] : [36,44,46,51,54,58,59,64,66,66,60,57,56,49,43,37,31]};
+  evacuationLayouts[id] ??= {stations:liner ? [-190,-157,-124,-91,75,108,141,174] : [-185,-145,-105,-65,65,105,145,185],y:liner?-78:-80,seats:6};
+}
+function installFleet(){
+  $('fleet').replaceChildren(...Object.entries(profiles).map(([id,p])=>new Option(p.name+' · '+p.year,id)));
+  $('fleet').onchange=()=>selectShip($('fleet').value);
+  $('above').onclick=()=>{overhead=true; if(cutaway) toggleCutaway(); syncViews();};
+  $('exterior').addEventListener('click',()=>{overhead=false;syncViews();});
+}
+function syncViews(){
+  $('above').setAttribute('aria-pressed',String(overhead));
+  $('exterior').setAttribute('aria-pressed',String(!overhead&&!cutaway));
+}
+function updateHeel(body,dt) {
+  const p=profiles[shipId];
+  let imbalance=0, freeWater=0;
+  for(let i=body.start;i<body.end;i++){
+    const s=sections[i], weight=(boundary(i+1)-boundary(i))/(boundary(body.end)-boundary(body.start));
+    const entering=Math.max(0,s.water-(s.lastVolume??0));
+    s.offset=clamp((s.offset??0)*Math.exp(-dt*(doorsClosed?.012:.075))+entering*(s.side??.65),-s.water,s.water);
+    s.lastVolume=s.water;
+    imbalance+=weight*s.offset;
+    freeWater+=weight*4*s.water*(1-s.water);
+  }
+  const swell=weatherProfiles[weatherMode].swell/44;
+  const drive=imbalance*3.4+swell*.18*Math.sin(simTime*1.08+body.x/135);
+  const righting=p.stability*(1-.48*freeWater);
+  body.rollRate=(body.rollRate??0)+(drive-righting*Math.sin(body.roll??0)*2.8-(body.rollRate??0)*.93)*dt;
+  body.roll=clamp((body.roll??0)+body.rollRate*dt,-1.15,1.15);
+}
+function customDeck(){
+  const p=profiles[shipId], modern=p.year>1930;
+  drawMast(-p.mast,modern?-135:-167,-38,false);
+  drawMast(p.mast,modern?-164:-189,-38,true);
+  const roof=-32-p.tiers.length*12;
+  for(const [i,x] of p.stacks.entries()){
+    const width=modern?(shipId==='normandie'?48-i*3:43):31;
+    const top=shipId==='normandie' ? -164+i*6 : modern?-151: -148+(shipId==='mauretania'?-8:0);
+    const rake=p.slope;
+    pathFill([[x-width/2,roof],[x-width/2-rake,top],[x+width/2-rake,top],[x+width/2,roof]],p.color,'#4e4c47',1);
+    pathFill([[x-width/2-rake,top],[x+width/2-rake,top],[x+width/2-rake+2,top+10],[x-width/2-rake+2,top+10]],shipId==='britannic'?'#e4c780':'#172127');
+    line(x-width/2-rake+4,top+12,x+width/2-rake-3,top+12,'#f1dfb393',1);
+    ellipse(x-rake,top,width/2,2.7,'#313738');
+    if(p.family==='cunard')for(const y of [top+22,top+31])line(x-width/2-rake+5,y,x+width/2-rake+5,y,'#432d29',1.8);
+    if(shipId==='normandie')line(x-width/2,roof-4,x+width/2,roof-4,'#e1d5bc',1.1);
+  }
+  for(const [i,half] of p.tiers.entries()){
+    const y=-44-i*12,shift=modern?i*4:0;
+    const back=-half+shift,front=half+shift;
+    const surface=modern?'#e7e1d0':shipId==='britannic'?'#e4e0ce':'#ede1c5';
+    pathFill([[back,y+12],[back+(modern?10:1),y],[front-3,y],[front,y+12]],gradient([[0,surface],[.56,'#d7d0bc'],[1,'#a4a69e']],y,y+12));
+    line(back,y+1,front,y+1,'#fff0ce',1.2);
+    line(back+3,y+11,front-3,y+11,'#767a7469',.8);
+    const openDeck=(shipId==='olympic'&&i===2)||(shipId==='titanic'&&i===2);
+    for(let x=back+10;x<front-7;x+=modern?13:9){
+      if(openDeck){
+        rect(x,y+3,modern?7:4,7,'#263944');
+        line(x-1,y+2,x+7,y+2,'#f1dbab',.8);
+      }else{
+        const w=modern?7:(shipId==='carpathia'?4:4.7);
+        rect(x,y+3,w,7,'#59615c');
+        rect(x+.7,y+3.4,w-1.4,5.3,lightsWorking()?'#e3bd7d':'#344853');
+        rect(x+1,y+3.8,Math.max(1,w-2),.9,'#fff0bb8f');
+      }
+    }
+    for(const x of [back+2,front-3])line(x,y+3,x,y+10,'#8e866f',.75);
+  }
+  const front=p.tiers.at(-1), lower=-32, upper=-32-p.tiers.length*12;
+  // Bridge wings and the distinctive glazed bridge front.
+  rect(front-37,upper-12,72,10,shipId==='normandie'?'#d8d0bb':'#ddd8c7');
+  rect(front-34,upper-10,63,5,'#54646a');
+  for(let x=front-31;x<front+27;x+=5){
+    rect(x,upper-9,3.2,3.2,'#b5d5d4');
+    line(x,upper-12,x,upper-4,'#b7b9aa78',.6);
+  }
+  rect(front+27,upper-15,7,18,'#d9d4c3');
+  rect(front+32,upper-15,9,4,'#fff0d4');
+  if(shipId==='normandie'){
+    for(let i=0;i<5;i++){
+      const y=upper-8+i*2.7,shrink=i*2.4;
+      line(front-19+shrink,y,front+20-shrink,y,'#d9d3c4',1.6);
+    }
+    for(let x=-218;x<-146;x+=8)rect(x,-49,5,9,'#344654');
+    rect(-215,-57,75,3,'#d6c6a9');
+  }
+  if(shipId==='queenmary'){
+    for(let j=0;j<4;j++)rect(-294+j*12,-44-j*6,37,5,'#ecdfc0');
+    for(let x=-187;x<145;x+=16){rect(x,-64,9,6,'#293a42');rect(x+1,-63,3,3,'#d1c5aa');}
+  }
+  if(shipId==='carpathia'){
+    // Cargo derricks, guys and winch housings around the single funnel.
+    for(const [x,tip] of [[-278,-164],[-181,-178],[153,-181],[286,-163]]){
+      line(x,-43,x+6,tip,'#896d4a',2);
+      line(x+6,tip,x+27,tip+5,'#a58a61',1);
+      line(x+24,tip+5,x+24,-47,'#77796c',.75);
+      rect(x-8,-53,18,8,'#565b56');
+      rect(x-6,-51,14,2,'#d0bc91');
+    }
+    for(const x of [-243,-128,117,242])rect(x,-53,12,7,'#d3c4a4');
+  }
+  if(shipId==='britannic'){
+    for(const x of [-182,-135,96,143]){
+      line(x,-80,x,-107,'#ced2c5',3);
+      line(x,-107,x+14,-98,'#ced2c5',2);
+      line(x+14,-98,x+26,-99,'#d6d3c6',1);
+    }
+    for(let x=-235;x<240;x+=14)rect(x,-50,3,6,'#b7af9c');
+  }
+  if(shipId==='lusitania'||shipId==='mauretania'){
+    // Ventilators and bridge awnings characteristic of the fast Cunard liners.
+    for(const x of [-265,-211,-157,-21,81,197,256]){
+      ellipse(x,-51,4.4,5,'#94866d');
+      line(x,-55,x+4,-62,'#ddd1b3',1.2);
+      ellipse(x+4,-62,2,1.3,'#766c59');
+    }
+  }
+  drawLifeboats();
+  for(const x of [-355,355]){
+    const y=x<0?-49:-48;
+    line(x,y,x+12,y-3,'#c5ad7f',1.1);
+    ellipse(x+12,y-3,2,1.5,'#ddd0ae');
+  }
+  // Slim promenades, with separated boat stations visible along the upper deck.
+  for(const [start,end,y] of [[-350,-205,-52],[-181,181,-88],[207,347,-44]]){
+    line(start,y,end,y,'#857f70',.7);
+    line(start,y-2,end,y-2,'#f4e3bf',1);
+    for(let x=start+3;x<end;x+=7)line(x,y-2,x,y,'#676d66',.55);
+  }
+}
+
+function drawLifeboats(){
+  const layouts={
+    titanic:[-350,-323,-296,-267,-238,-207,-185,-97,-70,-43,-16,11,166,193,220,247,276,305,333,355],
+    olympic:[-351,-323,-295,-267,-239,-211,-185,-98,-70,-42,-14,14,168,196,224,252,280,308,334,355],
+    britannic:[-350,-323,-296,-267,-238,-207,-185,-97,-70,-43,-16,11,166,193,220,247,276,305,333,355],
+    lusitania:[-350,-320,-290,-260,-230,-200,-170,-95,-65,-35,-5,25,165,195,225,255,285,315,340,360],
+    mauretania:[-350,-320,-290,-260,-230,-200,-170,-95,-65,-35,-5,25,165,195,225,255,285,315,340,360],
+    normandie:[-355,-324,-293,-262,-231,-200,-169,-98,-67,-36,-5,26,158,189,220,251,282,313,342,360],
+    queenmary:[-355,-324,-293,-262,-231,-200,-169,-98,-67,-36,-5,26,158,189,220,251,282,313,342,360],
+    carpathia:[-348,-309,-269,-226,-181,-100,-58,22,125,179,238,311,350]
+  };
+  const xs=(layouts[shipId]??layouts.titanic).filter(x=>!profiles[shipId].stacks.some(stack=>Math.abs(x-stack)<23));
+  const carpathia=shipId==='carpathia';
+  const baseY=shipId==='titanic'||shipId==='britannic'||shipId==='olympic'
+    ? -108 : shipId==='carpathia' ? -99 : -37-profiles[shipId].tiers.length*12;
+  for(let i=0;i<xs.length;i++){
+    const x=xs[i],y=baseY+(i%3===1?2:0),w=carpathia?9:10;
+    ctx.beginPath();ctx.moveTo(x-w,y+2);ctx.quadraticCurveTo(x-w*.75,y+5,x,y+5.4);ctx.quadraticCurveTo(x+w*.78,y+5,x+w,y+2);ctx.lineTo(x+w*.64,y);ctx.lineTo(x-w*.58,y);ctx.closePath();
+    ctx.fillStyle=i%4===0?'#eadbbb':'#f0e2c4';ctx.fill();
+    ctx.lineWidth=.65;ctx.strokeStyle='#9c9078';ctx.stroke();
+    line(x-w*.42,y+1,x+w*.42,y+1,'#a8754d',1);
+    line(x-w*.64,y-1,x-w*.84,y-7,'#b4aa92',.6);
+    line(x+w*.64,y-1,x+w*.84,y-7,'#b4aa92',.6);
+    line(x-w*.84,y-7,x+w*.84,y-7,'#b4aa926b',.5);
+    for(let n=-1;n<=1;n++)line(x+n*4,y,x+n*4,y+3,'#9b8c70',.4);
+  }
+  for(const x of xs.filter((_,i)=>i%2===0)){
+    line(x-11,baseY-1,x-14,baseY+8,'#827765',.68);
+    line(x+11,baseY-1,x+14,baseY+8,'#827765',.68);
+  }
+}
+
+function titanicDetail(){
+  // Open promenade aft, enclosed windows forward.
+  rect(-208,-60,394,7,'#394950');
+  for(let x=-208;x<186;x+=8){rect(x,-60,1.5,7,'#e1d9c3');if(x>44)rect(x+2,-59,4,4,'#b6c9bf');}
+  for(const x of [-258,259]){line(x,-34,x-2,-57,'#ba9e75',2);line(x-2,-54,x+29,-35,'#a8a895',1);}
+  for(const [start,end,y] of [[-361,-273,-42],[265,368,-42],[-188,182,-77]]){
+    for(let x=start;x<end;x+=5)line(x,y,x,y-4,'#716d60',.65);
+    line(start,y-4,end,y-4,'#eee6cf',1);line(start,y-2,end,y-2,'#aaa899',.55);
+  }
+  ellipse(55,-89,7,4,'#b6c5b9');
+  rect(-342,-48,32,3,'#d4c4a2');line(-337,-47,-337,-37,'#bfc5b2',1);line(-317,-47,-317,-37,'#bfc5b2',1);
+  for(const x of [-102,-14,80]){rect(x,-86,4,8,'#c7bba1');ellipse(x+3,-87,4,2.4,'#d6c8a9');}
+}
+function planBeam(x){
+  const u=x/HALF;
+  return profiles[shipId].beam*Math.sqrt(Math.max(0,1-Math.pow(Math.abs(u),4)))*(u>.54?1-.92*(u-.54)/.46:1);
+}
+function planBoatY(b){return (b.index%2?1:-1)*(profiles[shipId].beam-5);}
+function drawOverhead(){
+  const p=profiles[shipId];
+  const colors={
+    titanic:['#172733','#e6dfc9','#ccb891'],olympic:['#1b2b35','#ded8c4','#c4b598'],
+    britannic:['#ece7d7','#f4f0e2','#d5d0bf'],carpathia:['#293138','#aaa38e','#706958'],
+    lusitania:['#1b2933','#e5ddc8','#c3ae8e'],mauretania:['#1b2933','#e8deca','#c2ad8b'],
+    normandie:['#152835','#e1d8c6','#b9ac92'],queenmary:['#1c2934','#e5dece','#c6b59b']
+  }[shipId];
+  ctx.setTransform(pixelRatio*scale,0,0,pixelRatio*scale,0,0);
+  rect(0,0,viewW,viewH,gradient([[0,'#1a5473'],[.46,'#24627a'],[1,'#0b263e']],0,viewH));
+  for(const [a,b,c] of seaGrain){
+    const x=(a*viewW+simTime*(2+c))%viewW;
+    line(x,b*viewH,x+6+c*29,b*viewH-1,'#a6d9d830',.65+c*.4);
+  }
+  ctx.save();ctx.translate(viewW/2,viewH*.5);ctx.scale(zoom,zoom);ctx.translate(-cameraX,0);
+  for(const ice of icebergs){ellipse(ice.x,-8,ice.size*.5,ice.size*.32,'#8cbcc4');ellipse(ice.x-6,-10,ice.size*.34,ice.size*.22,'#d1e4df');}
+  for(const wave of waves){ctx.beginPath();ctx.ellipse(wave.x,0,wave.width,85,0,0,Math.PI*2);ctx.strokeStyle='#c5e5e960';ctx.stroke();}
+  for(const body of bodies){
+    const outline=new Path2D();
+    for(let i=0;i<=128;i++){
+      const x=-HALF+i*6;
+      if(!i)outline.moveTo(x,-planBeam(x));else outline.lineTo(x,-planBeam(x));
+    }
+    for(let i=128;i>=0;i--){
+      const x=-HALF+i*6;
+      outline.lineTo(x,planBeam(x));
+    }
+    outline.closePath();
+    ctx.save();ctx.translate(body.x,0);ctx.scale(Math.max(.09,Math.cos(body.angle)),Math.max(.45,Math.cos(body.roll??0)));ctx.translate(-midpoint(body),0);
+    ctx.beginPath();ctx.rect(boundary(body.start),-80,boundary(body.end)-boundary(body.start),160);ctx.clip();
+    ctx.globalAlpha=clamp(1-Math.max(0,body.y-10)/360,.16,1);
+    ctx.fillStyle=colors[0];ctx.fill(outline);ctx.strokeStyle='#d5c9ad';ctx.lineWidth=1.5;ctx.stroke(outline);ctx.clip(outline);
+    for(let y=-45;y<46;y+=3){
+      line(-384,y,384,y,y>34?'#a667555d':'#89939b42',.58);
+    }
+    if(shipId==='britannic'){
+      rect(-384,-3,768,4,'#28634e');
+      for(const x of [-282,-151,-20,111,242])rect(x-5,-16,10,3,'#b84c43');
+    }
+    for(const [n,t] of p.tiers.entries()){
+      const breadth=p.beam*(.77-n*.095);
+      const deckColor=n===0?colors[2]:colors[1];
+      ctx.fillStyle=deckColor;
+      ctx.beginPath();ctx.roundRect(-t,-breadth,t*2,breadth*2,p.year>1930?9:4);ctx.fill();
+      line(-t+4,-breadth+2,t-4,-breadth+2,'#fff2d5b5',1);
+      line(-t+4,breadth-2,t-4,breadth-2,'#776d5d8c',.75);
+      for(const side of [-1,1]){
+        const y=side*(breadth-3);
+        for(let x=-t+7;x<t-5;x+=shipId==='normandie'||shipId==='queenmary'?11:8){
+          const windowColor=lightsWorking()&&lightMode!=='day'&&Math.abs(x)%5<1?'#ffd88e':'#58625d';
+          rect(x,y-1.1,shipId==='normandie'||shipId==='queenmary'?6:4,2.2,windowColor);
+        }
+      }
+      if(p.family==='cargo'&&n===0){
+        for(const x of [-268,-201,-130,150,218,285]){
+          rect(x-19,-breadth*.63,38,breadth*1.26,'#786d59');
+          line(x-16,-breadth*.57,x+16,-breadth*.57,'#c7af84',1);
+        }
+      }
+    }
+    const reach=p.tiers.at(-1), breadth=p.beam*.32;
+    rect(-reach,-breadth,reach*2,breadth*2,colors[2]);
+    for(let y=-breadth+2;y<breadth;y+=2.6)line(-reach,y,reach,y,'#f1e4c47a',.6);
+    rect(reach-30,-p.beam*.66,20,p.beam*1.32,'#8a816e');
+    rect(reach-22,-p.beam*.48,28,p.beam*.96,'#ddd6c3');
+    for(let y=-p.beam*.43;y<p.beam*.45;y+=5){line(reach-20,y,reach+3,y,'#56646a',.9);}
+    for(const x of p.stacks){
+      const size=p.year>1930?12:9;
+      ellipse(x+4,2,size+3,size*.72,'#665b4c');
+      ellipse(x,0,size+2,size*.72,shipId==='normandie'?'#d44e3c':p.color);
+      ellipse(x,0,size,size*.59,'#22292b');
+      ellipse(x-2,-2,size*.63,size*.36,'#384144');
+      line(x-size*.54,0,x+size*.54,0,'#8e918b82',.55);
+    }
+    for(const x of [-p.mast,p.mast]){
+      ellipse(x,0,4,4,'#69583e');line(x,-p.beam*.63,x,p.beam*.63,'#b29d77',1.25);
+      for(const side of [-1,1])line(x,side*p.beam*.63,x+(x<0?22:-22),side*p.beam*.85,'#bac0b480',.7);
+    }
+    for(const x of [-307,290]){
+      rect(x-17,-12,34,24,'#9e835e');rect(x-14,-9,28,18,'#c7b393');
+    }
+    if(shipId==='titanic'||shipId==='olympic'||shipId==='britannic'){
+      for(const x of [-82,76]){rect(x-8,-6,16,12,'#879389');for(let j=-6;j<8;j+=4)line(x+j,-5,x+j,5,'#d7dcca');}
+    }
+    for(let i=body.start;i<body.end;i++)if(sections[i].water>.015){
+      const y=sections[i].side<0?-p.beam:0;
+      rect(boundary(i),y,boundary(i+1)-boundary(i),p.beam,'rgba(25,119,158,'+Math.min(.85,sections[i].water)+')');
+    }
+    for(const b of lifeboats){
+      if(b.state==='ready'&&deckBody(b.x)===body){
+        const x=b.x,side=b.index%2?1:-1,y=side*(p.beam-5);
+        ellipse(x,y,10,3.8,'#f1e2c6');ellipse(x,y,7.4,2.35,'#aa8c65');
+        line(x-7,y-1.4,x+7,y-1.4,'#f6ead3',.65);
+      }
+    }
+    for(const person of passengers)if(person.state==='deck'&&deckBody(person.x)===body){
+      ellipse(person.x,(person.id%2?1:-1)*(p.beam-10-person.lane),1.35,1.35,person.color);
+    }
+    ctx.restore();
+  }
+  for(const b of lifeboats)if(b.position&&(b.state==='afloat'||b.state==='lowering'))
+    ellipse(b.position.x,planBoatY(b)*1.7,10,3.7,'#efdcba');
+  ctx.restore();
+}
+
+function planPointer(px,py){
+  const x=(px/scale-viewW/2)/zoom+cameraX, across=(py/scale-viewH*.5)/zoom;
+  for(const body of bodies){const local=midpoint(body)+(x-body.x)/Math.max(.09,Math.cos(body.angle));
+    if(local<boundary(body.start)||local>=boundary(body.end)||Math.abs(across)>planBeam(local)+3)continue;
+    if(tools[selected]?.[0]==='boat'){const b=lifeboats.find(b=>b.state==='ready'&&Math.abs(b.x-local)<14&&Math.abs(across-planBoatY(b))<14);if(b)return davitPoint(b);}
+    return {...worldPoint(body,local,22),side:across<0?-1:1};
+  }
+  return {x,y:-500};
+}
+
+
+const iconPaths = {
+  brand: 'M3 15L5.5 19H18L21 15H3ZM8 15V11H16V15M10 11V7H12V11M14 11V5H16V11M2 21C4 21 4 20 6 20S8 21 10 21 12 20 14 20 16 21 18 21 20 20 22 20',
+  tools: 'M4 7H20M4 17H20M9 4V10M15 14V20',
+  hole: 'M12 3L14 7L19 5L18 10L22 12L18 14L19 19L14 18L12 22L10 18L5 19L6 14L2 12L6 10L5 5L10 7Z M12 9V15M9 12H15',
+  cut: 'M7 5A2.5 2.5 0 1 1 4.5 7.5 2.5 2.5 0 0 1 7 5ZM7 14A2.5 2.5 0 1 1 4.5 16.5 2.5 2.5 0 0 1 7 14ZM9 9L20 19M9 15L20 5',
+  ice: 'M2 13H22M4 13L7 9L9 9L12 4L16 8L18 8L21 13M5 13L8 18L12 20L17 18L20 13M9 9L11 13L12 20M16 8L14 13L17 18',
+  wave: 'M3 16C7 17 8 15 10 11C12 7 15 5 19 7C16 7 16 11 18 12C19 13 20 13 22 13M2 20C4 20 5 18 7 18S10 20 12 20 15 18 17 18 20 20 22 20',
+  ballast: 'M12 3C9 7 6 10 6 14A6 6 0 0 0 18 14C18 10 15 7 12 3ZM12 11V17M9 14H15',
+  pump: 'M5 10H14V20H5ZM7 10V6H12V10M5 6H14M14 15H18C20 15 21 13 21 11V8M18 10L21 7L23 10',
+  repair: 'M5 19L3.5 17.5L11 10C10 7 12 4 15 4L14 7L17 10L21 8C21 12 18 14 15 13L7.5 20.5Z',
+  tow: 'M12 3V14M9 4H15M12 14C14 11 18 12 18 16A6 6 0 0 1 6 16V14M4 16L6 14L8 16',
+  boat: 'M3 12H21L18 17H6ZM5 5V10M19 5V10M8 8V11M16 8V11M3 21Q5 19 7 21T11 21T15 21T19 21T23 21',
+  reset: 'M5 9A8 8 0 1 1 4 14M5 4V9H10',
+  help: 'M12 3A9 9 0 1 1 11.99 3ZM9.5 9.5A2.5 2.5 0 0 1 14.5 9.5C14.5 11 12 11.5 12 14M12 17H12.02',
+  sound: 'M3 9H7L12 5V19L7 15H3ZM16 9Q19 12 16 15M18.5 6.5Q24 12 18.5 17.5',
+  mute: 'M3 9H7L12 5V19L7 15H3ZM16 9L21 15M21 9L16 15',
+  ship: 'M3 13H21L18 18H6ZM8 13V8H16V13M10 8V5H14V8M3 21C5 21 5 20 7 20S10 21 12 21 15 20 17 20 20 21 21 21',
+  water: 'M12 3C9 7 6 10 6 14A6 6 0 0 0 18 14C18 10 15 7 12 3ZM9 15Q10 17 12 17',
+  angle: 'M3 17H21M4 17L19 7M10 17A6 6 0 0 0 8.5 13',
+  depth: 'M4 5H20M12 8V20M8 16L12 20L16 16',
+  clock: 'M12 3A9 9 0 1 1 11.99 3ZM12 7V12L15 14',
+  minus: 'M6 12H18', plus: 'M6 12H18M12 6V18',
+  expand: 'M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15',
+  target: 'M7 4H4V7M17 4H20V7M20 17V20H17M7 20H4V17M12 8A4 4 0 1 1 11.99 8Z',
+  pause: 'M9 6V18M15 6V18', play: 'M8 5L19 12L8 19Z',
+  step: 'M6 6L15 12L6 18ZM18 6V18',
+  cutaway: 'M3 5H21V19H3ZM9 6V18M15 6V18M4 12H20',
+  close: 'M6 6L18 18M18 6L6 18'
+};
+
+function drawIcon(container, name = container.dataset.icon) {
+  container.dataset.icon = name;
+  let picture = container.querySelector('canvas');
+  if (!picture) {
+    picture = document.createElement('canvas');
+    picture.width = 60;
+    picture.height = 60;
+    picture.setAttribute('aria-hidden', 'true');
+    container.append(picture);
+  }
+  const brush = picture.getContext('2d');
+  brush.setTransform(2.5, 0, 0, 2.5, 0, 0);
+  brush.clearRect(0, 0, 24, 24);
+  brush.strokeStyle = getComputedStyle(container).color;
+  brush.lineWidth = name === 'pause' ? 2.4 : 1.6;
+  brush.lineCap = 'round';
+  brush.lineJoin = 'round';
+  brush.stroke(new Path2D(iconPaths[name]));
+}
+
+let audio = null;
+let ambient = null;
+let soundOn = false;
+
+function initAudio() {
+  const AudioEngine = window.AudioContext || window.webkitAudioContext;
+  if (!AudioEngine) return false;
+  if (audio) return true;
+  audio = new AudioEngine();
+  const buffer = audio.createBuffer(1, audio.sampleRate * 3, audio.sampleRate);
+  const samples = buffer.getChannelData(0);
+  let previous = 0;
+  for (let index = 0; index < samples.length; index++) {
+    previous = (previous + .021 * (Math.random() * 2 - 1)) / 1.021;
+    samples[index] = previous * 3.2;
+  }
+  const source = audio.createBufferSource();
+  const filter = audio.createBiquadFilter();
+  ambient = audio.createGain();
+  ambient.gain.value = 0;
+  filter.type = 'lowpass';
+  filter.frequency.value = 710;
+  source.buffer = buffer;
+  source.loop = true;
+  source.connect(filter).connect(ambient).connect(audio.destination);
+  source.start();
+  return true;
+}
+
+function playEffect(action) {
+  if (!soundOn || !audio) return;
+  const now = audio.currentTime;
+  const tones = {hole: [111, 47, .13], cut: [118, 25, .42], ice: [420, 192, .18], wave: [202, 63, .29], repair: [250, 555, .16]};
+  const [start, end, duration] = tones[action];
+  const oscillator = audio.createOscillator(), gain = audio.createGain();
+  oscillator.type = action === 'cut' || action === 'hole' ? 'triangle' : 'sine';
+  oscillator.frequency.setValueAtTime(start, now);
+  oscillator.frequency.exponentialRampToValueAtTime(end, now + duration);
+  gain.gain.setValueAtTime(.001, now);
+  gain.gain.linearRampToValueAtTime(action === 'cut' ? .12 : .05, now + .021);
+  gain.gain.exponentialRampToValueAtTime(.001, now + duration);
+  oscillator.connect(gain).connect(audio.destination);
+  oscillator.start(now);
+  oscillator.stop(now + duration + .02);
+}
+
+function selectTool(index) {
+  selected = index;
+  drag = null;
+  lastPoke = -Infinity;
+  const [, name, , tip, icon] = tools[index];
+  $('tip').textContent = tip;
+  drawIcon($('hint-icon'), icon);
+  for (const button of $('tool-list').querySelectorAll('[data-tool]')) {
+    button.setAttribute('aria-pressed', String(Number(button.dataset.tool) === index));
+    drawIcon(button.querySelector('[data-icon]'));
+  }
+  canvas.style.cursor = tools[index][0] === 'tow' ? 'grab' : 'crosshair';
+}
+
+function renderToolList(category = 'Tous') {
+  const list = $('tool-list');
+  list.replaceChildren();
+  for (const [index, [id, name, desc, tip, icon, group]] of tools.entries()) {
+    if (category !== 'Tous' && category !== group) continue;
+    const button = document.createElement('button');
+    button.className = 'tool';
+    button.dataset.tool = index;
+    const shortcut = index < 9 ? String(index + 1) : index === 9 ? '0' : '';
+    button.title = `${name}${shortcut ? ` (${shortcut})` : ''} · ${tip}`;
+    button.setAttribute('aria-label', name);
+    button.setAttribute('aria-pressed', String(index === selected));
+    button.innerHTML = `<span class="tool-icon" data-icon="${icon}" aria-hidden="true"></span><span><span class="tool-name">${name}</span><span class="tool-desc">${desc}</span></span>${shortcut ? `<kbd aria-hidden="true">${shortcut}</kbd>` : ''}`;
+    button.addEventListener('click', () => selectTool(index));
+    list.append(button);
+    drawIcon(button.querySelector('[data-icon]'));
+  }
+  for (const filter of document.querySelectorAll('[data-tool-filter]')) filter.setAttribute('aria-pressed', String(filter.dataset.toolFilter === category));
+}
+
+function setPaused(value) {
+  paused = value;
+  $('pause').setAttribute('aria-label', paused ? 'Reprendre la simulation' : 'Mettre en pause');
+  $('pause').title = paused ? 'Reprendre (Espace)' : 'Pause (Espace)';
+  $('step').disabled = !paused;
+  drawIcon($('pause'), paused ? 'play' : 'pause');
+}
+
+function setZoom(value) {
+  zoom = clamp(Math.round(value * 100) / 100, .75, 1.75);
+  $('zoom-value').textContent = `${Math.round(zoom * 100)} %`;
+  $('zoom-in').disabled = zoom >= 1.75;
+  $('zoom-out').disabled = zoom <= .75;
+}
+
+function selectShip(id) {
+  if (id === shipId) return;
+  shipId = id;
+  $('fleet').value=id;
+  $('ship-title').textContent = ships[id].name;
+  for (const button of document.querySelectorAll('[data-ship]')) button.setAttribute('aria-pressed', String(button.dataset.ship === id));
+  resetSimulation();
+  setZoom(ships[id].zoom);
+  setPaused(false);
+}
+
+function toggleCutaway() {
+  cutaway = !cutaway;
+  if(cutaway) overhead=false;
+  syncViews();
+  $('cutaway').setAttribute('aria-pressed', String(cutaway));
+  $('exterior').setAttribute('aria-pressed', String(!cutaway));
+  drawIcon($('cutaway').querySelector('[data-icon]'));
+  $('compartment-panel').hidden = !cutaway;
+  updateSystemsHud();
+}
+
+renderToolList();
+for (const filter of document.querySelectorAll('[data-tool-filter]')) filter.addEventListener('click', () => renderToolList(filter.dataset.toolFilter));
+
+for (const icon of document.querySelectorAll('[data-icon]')) drawIcon(icon);
+$('reset').setAttribute('aria-label', 'Recommencer');
+$('reset').addEventListener('click', () => { resetSimulation(); setPaused(false); });
+installFleet();
+bindSystems();
+$('launch-boat').addEventListener('click', launchReadyBoat);
+for (const button of document.querySelectorAll('[data-ship]')) button.addEventListener('click', () => selectShip(button.dataset.ship));
+$('pause').addEventListener('click', () => setPaused(!paused));
+$('step').addEventListener('click', () => { if (paused) advance(1 / 60); updateHud(); });
+$('cutaway').addEventListener('click', () => { if (!cutaway) toggleCutaway(); });
+$('exterior').addEventListener('click', () => { if (cutaway) toggleCutaway(); });
+$('zoom-in').addEventListener('click', () => setZoom(zoom + .25));
+$('zoom-out').addEventListener('click', () => setZoom(zoom - .25));
+$('expand').addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await $('stage').requestFullscreen();
+  } catch {
+    $('expand').disabled = true;
+    $('expand').title = 'Plein écran indisponible dans cette fenêtre';
+  }
+});
+document.addEventListener('fullscreenchange', () => {
+  const label = document.fullscreenElement ? 'Quitter le plein écran' : 'Plein écran';
+  $('expand').title = label;
+  $('expand').setAttribute('aria-label', label);
+});
+$('help').addEventListener('click', () => $('help-dialog').showModal());
+$('sound').addEventListener('click', async () => {
+  if (!initAudio()) return;
+  if (audio.state === 'suspended') await audio.resume();
+  soundOn = !soundOn;
+  ambient.gain.setTargetAtTime(soundOn ? .12 : 0, audio.currentTime, .09);
+  $('sound').title = soundOn ? 'Couper le son' : 'Activer le son';
+  $('sound').setAttribute('aria-pressed', String(soundOn));
+  drawIcon($('sound'), soundOn ? 'sound' : 'mute');
+});
+$('strength').addEventListener('input', event => {
+  strength = event.target.valueAsNumber / 100;
+  $('strength-value').textContent = `${event.target.value} %`;
+});
+$('speeds').addEventListener('click', event => {
+  const chosen = event.target.closest('[data-speed]');
+  if (!chosen) return;
+  speed = Number(chosen.dataset.speed);
+  for (const button of $('speeds').children) button.setAttribute('aria-pressed', String(chosen === button));
+});
+
+canvas.addEventListener('pointerdown', event => {
+  if (event.button !== 0 || drag) return;
+  pointer = findPointer(event);
+  keyboardAim = null;
+  drag = {id: event.pointerId};
+  canvas.setPointerCapture(event.pointerId);
+  applyTool(pointer, true);
+  if (drag?.body) canvas.style.cursor = 'grabbing';
+  updateHud();
+});
+canvas.addEventListener('pointermove', event => {
+  if (drag && drag.id !== event.pointerId) return;
+  pointer = findPointer(event);
+  keyboardAim = null;
+});
+canvas.addEventListener('pointerleave', () => { if (!drag) pointer = null; });
+function releasePointer(event) {
+  if (drag?.id !== event.pointerId) return;
+  drag = null;
+  if (event.pointerType !== 'mouse') pointer = null;
+  if (tools[selected]?.[0] === 'tow') canvas.style.cursor = 'grab';
+}
+canvas.addEventListener('pointerup', releasePointer);
+canvas.addEventListener('pointercancel', releasePointer);
+canvas.addEventListener('lostpointercapture', releasePointer);
+canvas.addEventListener('blur', () => { keyboardAim = null; });
+canvas.addEventListener('keydown', event => {
+  const directions = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]};
+  if (directions[event.key]) {
+    const [dx, dy] = directions[event.key];
+    const step = (event.shiftKey ? 30 : 13) / zoom;
+    const corner = screenToWorld(0, 0);
+    const bottom = screenToWorld(viewW * scale, viewH * scale);
+    keyboardAim ??= {x: cameraX, y: cameraY || 4};
+    keyboardAim.x = clamp(keyboardAim.x + dx * step, corner.x + 8, bottom.x - 8);
+    keyboardAim.y = clamp(keyboardAim.y + dy * step, corner.y + 8, bottom.y - 8);
+  } else if (event.key === 'Enter') {
+    keyboardAim ??= {x: cameraX, y: cameraY || 4};
+    applyTool(keyboardAim, true);
+    updateHud();
+  } else return;
+  event.preventDefault();
+});
+window.addEventListener('keydown', event => {
+  if (event.ctrlKey || event.metaKey || event.altKey || event.repeat || $('help-dialog').open ||
+    event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement || event.target instanceof HTMLButtonElement && event.code === 'Space') return;
+  if (/^[1-9]$/.test(event.key)) selectTool(Number(event.key) - 1);
+  else if (event.key === '0') selectTool(9);
+  else if (event.key.toLowerCase() === 'i') { showPanel('tools'); selectTool(tools.findIndex(tool => tool[0] === 'target')); }
+  else if (event.code === 'Space') setPaused(!paused);
+  else if (event.key.toLowerCase() === 'c') toggleCutaway();
+  else if (event.key.toLowerCase() === 'r') {
+    resetSimulation();
+    setPaused(false);
+  } else return;
+  event.preventDefault();
+});
+
+new ResizeObserver(resize).observe(canvas);
+resetSimulation();
+selectTool(0);
+setPaused(false);
+setZoom(1);
+resize();
+
+let previousFrame = performance.now();
+function animate(timestamp) {
+  const realDt = clamp((timestamp - previousFrame) / 1000, 0, .05);
+  previousFrame = timestamp;
+  if (!paused && realDt > 0) {
+    const amount = realDt * speed;
+    const steps = Math.ceil(amount / .017);
+    for (let step = 0; step < steps; step++) advance(amount / steps);
+  }
+  if (timestamp - lastUi > 130) {
+    updateHud();
+    lastUi = timestamp;
+  }
+  drawFrame(realDt);
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+const benchButton = $('settings');
+function toggleWorkbench(open) {
+  $('bench').hidden = !open;
+  benchButton.setAttribute('aria-expanded', String(open));
+}
+benchButton.addEventListener('click', () => toggleWorkbench($('bench').hidden));
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && !$('bench').hidden) { toggleWorkbench(false); benchButton.focus(); }
+});
+for(const lever of document.querySelectorAll('[data-link]')){
+  lever.addEventListener('click',()=>{
+    const input=$(lever.dataset.link);
+    if(input.type==='checkbox')input.click();
+    else {input.value=input.value==='1'?'0':'1';input.dispatchEvent(new Event('change'));}
+    updateHud();
+  });
+}
+$('whistle').addEventListener('click',async()=>{
+  if(!initAudio())return;
+  await audio.resume();
+  const now=audio.currentTime;
+  for(const frequency of [130,165,196]){
+    const tone=audio.createOscillator(), volume=audio.createGain();
+    tone.type='triangle';tone.frequency.value=frequency;
+    volume.gain.setValueAtTime(.001,now);
+    volume.gain.exponentialRampToValueAtTime(.055,now+.12);
+    volume.gain.exponentialRampToValueAtTime(.001,now+1.22);
+    tone.connect(volume).connect(audio.destination);tone.start();tone.stop(now+1.23);
+  }
+  logEvent('Coup de sirène.');
+});
+
+</script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#091620">
+<meta name="description" content="Titanic · Abysses, un bac à sable naval 2D jouable dans le navigateur.">
+<title>Titanic · Abysses — Expérimental</title>
+<style>
+@@CSS@@
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" data-icon="brand" aria-hidden="true"></span>
+    <div><h1>TITANIC <span class="title-secondary">ABYSSES</span></h1><p class="eyebrow">Édition expérimentale</p></div>
+  </div>
+  <div class="header-actions">
+    <button id="settings" class="button" aria-controls="bench" aria-expanded="false">Outils et flotte</button>
+    <button id="help" class="button utility" title="Commandes" aria-label="Commandes" data-icon="help"></button>
+    <button id="sound" class="button utility" title="Activer le son" aria-label="Son" aria-pressed="false" data-icon="mute"></button>
+    <button id="reset" class="button reset"><span data-icon="reset" aria-hidden="true"></span><span>Recommencer</span></button>
+  </div>
+</header>
+<main class="workspace">
+  <aside id="bench" hidden class="workbench" aria-label="Commandes de simulation">
+    <div class="workbench-title"><h2>Configuration</h2><span data-icon="ship" aria-hidden="true"></span></div>
+    <label class="control-row" for="fleet">Flotte<select id="fleet"></select></label><div hidden>
+      <button class="button" data-ship="titanic" aria-pressed="true"><span data-icon="ship" aria-hidden="true"></span><span>Titanic</span></button>
+      <button class="button" data-ship="carpathia" aria-pressed="false"><span data-icon="ship" aria-hidden="true"></span><span>Carpathia</span></button>
+    </div>
+    <div class="scenario-box"><label for="scenario-select">Scénario</label><div><select id="scenario-select"><option value="iceberg">Collision iceberg</option><option value="storm">Tempête en mer</option><option value="flood">Voies d’eau</option><option value="drill">Exercice d’évacuation</option></select><button id="scenario" class="button scenario" aria-label="Lancer le scénario"><span data-icon="play" aria-hidden="true"></span>Lancer</button></div></div>
+    <div class="panel-tabs" aria-label="Panneau de commandes">
+      <button class="button" data-panel="tools" aria-pressed="true">Outils</button><button class="button" data-panel="bridge" aria-pressed="false">Passerelle</button><button class="button" data-panel="log" aria-pressed="false">Journal</button>
+    </div>
+    <div class="side-pane" id="panel-tools">
+    <div id="tool-filters" class="tool-filters" role="group" aria-label="Familles d’outils">
+      <button class="tool-filter" data-tool-filter="Tous" aria-pressed="true">Tous <small>34</small></button>
+      <button class="tool-filter" data-tool-filter="Coque" aria-pressed="false">Coque</button>
+      <button class="tool-filter" data-tool-filter="Mer" aria-pressed="false">Mer</button>
+      <button class="tool-filter" data-tool-filter="Eau" aria-pressed="false">Eau</button>
+      <button class="tool-filter" data-tool-filter="Réparation" aria-pressed="false">Réparer</button>
+      <button class="tool-filter" data-tool-filter="Systèmes" aria-pressed="false">Systèmes</button>
+      <button class="tool-filter" data-tool-filter="Sauvetage" aria-pressed="false">Sauvetage</button>
+    </div>
+    <div id="tool-list" class="tool-list" aria-label="Choisir un outil"></div>
+    <div class="brush">
+      <label for="strength">Puissance <output id="strength-value" for="strength">55 %</output></label>
+      <input id="strength" type="range" min="15" max="100" value="55">
+    </div>
+    </div>
+    <div class="side-pane" id="panel-bridge" hidden>
+      <h3>Conditions de mer</h3>
+      <label class="control-row" for="weather">Météo<select id="weather"><option value="calm">Mer calme</option><option value="swell">Houle</option><option value="storm">Tempête</option><option value="fog">Brouillard</option></select></label>
+      <label class="control-row" for="lighting">Ciel<select id="lighting"><option value="night">Nuit</option><option value="dawn">Crépuscule</option><option value="day" selected>Jour</option></select></label>
+      <label class="control-row" for="current">Courant<select id="current"><option value="0">Aucun</option><option value="1">Vers la proue</option><option value="-1">Vers la poupe</option></select></label>
+      <h3>Systèmes du navire</h3>
+      <label class="control-row" for="throttle">Machines<select id="throttle"><option value="0">Arrêt</option><option value="1">En avant</option><option value="-1">En arrière</option></select></label>
+      <div class="switch-list">
+        <label><input id="doors" type="checkbox" checked> Fermer les portes étanches</label>
+        <label><input id="pumps" type="checkbox"> Activer les pompes de cale</label>
+        <label><input id="lights" type="checkbox" checked> Allumer les éclairages</label>
+        <label><input id="auto-rescue" type="checkbox"> Descendre les canots pleins</label>
+      </div>
+      <p class="bridge-power"><span id="power-label">Courant disponible</span><span id="heel-label">Gîte 0°</span><span id="engine-label">0 nd</span></p>
+    </div>
+    <div class="side-pane log-pane" id="panel-log" hidden>
+      <h3>Journal de bord</h3><ol id="ship-log"></ol>
+    </div>
+  </aside>
+  <section class="viewer" aria-label="Simulation navale">
+    <div id="stage" class="stage">
+      <canvas id="ocean" tabindex="0" aria-label="Vue interactive du navire. Utilise les flèches pour déplacer la cible et Entrée pour appliquer l’outil."></canvas>
+      <div class="scene-top">
+        <div class="ship-tag"><div class="ship-meta">Atlantique Nord</div><div id="ship-title" class="ship-title">RMS Titanic</div></div>
+        <div class="scene-state"><div id="ship-status" class="ship-status" role="status"><i></i><span id="state-label">À flot</span></div><span id="scene-weather">Mer calme · Jour</span></div>
+      </div>
+      <div class="scene-bottom">
+        <div id="hint" class="scene-hint"><span id="hint-icon" data-icon="hole" aria-hidden="true"></span><span id="tip">Clique sur la coque pour ouvrir une brèche.</span></div>
+        <div class="view-actions" aria-label="Vue">
+          <button id="zoom-out" class="button view-button" data-icon="minus" aria-label="Zoom arrière" title="Zoom arrière"></button>
+          <output id="zoom-value" aria-label="Niveau de zoom">100 %</output>
+          <button id="zoom-in" class="button view-button" data-icon="plus" aria-label="Zoom avant" title="Zoom avant"></button>
+          <button id="follow" class="button view-button" data-icon="target" aria-label="Suivre le navire" title="Suivre le navire" aria-pressed="true"></button>
+          <button id="expand" class="button view-button full-button" data-icon="expand" aria-label="Plein écran" title="Plein écran"></button>
+        </div>
+      </div>
+    </div>
+    <div id="compartment-panel" class="compartment-panel" hidden><div class="compartment-head"><strong>Compartiments étanches</strong><span>Avant du navire à droite</span></div><div id="compartment-strip" class="compartment-strip" aria-label="Compartiments"></div><output id="inspection" class="inspection">Choisis un compartiment pour voir son état.</output></div>
+    <section class="console" aria-label="Pupitre de passerelle">
+      <div class="instruments">
+        <div class="instrument"><div class="dial"><i id="heel-needle"></i></div><b>Gîte</b><output id="dial-heel">0°</output></div>
+        <div class="instrument"><div class="dial"><i id="water-needle"></i></div><b>Eau à bord</b><output id="dial-water">0 %</output></div>
+      </div>
+      <div class="console-switches">
+        <button class="lever" data-link="doors" aria-pressed="true">Portes étanches</button>
+        <button class="lever" data-link="pumps" aria-pressed="false">Pompes</button>
+        <button class="lever" data-link="lights" aria-pressed="true">Éclairage</button>
+        <button class="lever" data-link="throttle" aria-pressed="false">Marche avant</button>
+      </div>
+      <button class="whistle" id="whistle" title="Faire sonner la sirène du navire">Sirène</button>
+    </section>
+    <div class="telemetry" aria-label="État du navire">
+      <div class="metric"><span class="metric-icon" data-icon="water" aria-hidden="true"></span><div><span class="metric-label">Inondation</span><strong id="flood">0 <small>%</small></strong></div><span class="metric-track" aria-hidden="true"><i id="flood-bar"></i></span></div>
+      <div class="metric"><span class="metric-icon" data-icon="angle" aria-hidden="true"></span><div><span class="metric-label">Inclinaison</span><strong id="angle">0 <small>°</small></strong></div></div>
+      <div class="metric"><span class="metric-icon" data-icon="depth" aria-hidden="true"></span><div><span class="metric-label">Profondeur</span><strong id="depth">0 <small>m</small></strong></div></div>
+      <div class="metric"><span class="metric-icon" data-icon="clock" aria-hidden="true"></span><div><span class="metric-label">Temps</span><strong id="elapsed">00:00</strong></div></div>
+      <div class="metric strain-metric"><span class="metric-icon" data-icon="cut" aria-hidden="true"></span><div><span class="metric-label">Contrainte de coque</span><strong id="hull-load">0 <small>%</small></strong></div><span class="metric-track" aria-hidden="true"><i id="load-bar"></i></span></div>
+    </div>
+    <section class="evacuation" aria-label="Évacuation">
+      <div class="evac-label"><span class="metric-icon" data-icon="boat" aria-hidden="true"></span><div><strong>Évacuation</strong><span id="evac-status" role="status">En attente</span></div></div>
+      <div class="evac-counts"><span><strong id="evac-safe">0/48</strong> en sécurité</span><span><strong id="evac-launched">0/8</strong> canots à l’eau</span></div>
+      <button id="launch-boat" class="button" disabled><span data-icon="boat" aria-hidden="true"></span>Descendre un canot</button>
+    </section>
+    <div class="transport" aria-label="Commandes de simulation">
+      <div class="transport-group">
+        <button id="pause" class="button pause" title="Pause (Espace)" aria-label="Mettre en pause" data-icon="pause"></button>
+        <button id="step" class="button view-button" title="Avancer d’une image" aria-label="Avancer d’une image" data-icon="step"></button>
+        <div class="divider"></div>
+        <div class="speeds" id="speeds" aria-label="Vitesse">
+          <button class="button speed" data-speed="0.5" aria-pressed="false">0,5×</button>
+          <button class="button speed" data-speed="1" aria-pressed="true">1×</button>
+          <button class="button speed" data-speed="2" aria-pressed="false">2×</button>
+          <button class="button speed" data-speed="4" aria-pressed="false">4×</button>
+        </div>
+      </div>
+      <div class="view-modes" aria-label="Mode d’affichage"><button id="above" class="button cutaway" aria-pressed="false">Dessus</button><button id="exterior" class="button cutaway" aria-pressed="true"><span data-icon="ship" aria-hidden="true"></span><span>Extérieur</span></button><button id="cutaway" class="button cutaway" aria-pressed="false" title="Afficher les compartiments (C)"><span data-icon="cutaway" aria-hidden="true"></span><span>Vue en coupe</span></button></div>
+    </div>
+  </section>
+</main>
+<dialog id="help-dialog">
+  <form method="dialog">
+    <div class="dialog-head"><div><p class="eyebrow">Guide du jeu</p><h2>Prendre les commandes</h2></div><button class="button utility" aria-label="Fermer" data-icon="close"></button></div>
+    <p>Choisis un navire puis lance un scénario ou interviens directement avec les outils. La vue en coupe permet de suivre l’eau et la pression dans chaque compartiment.</p>
+    <p>Quand les passagers embarquent, le bouton <strong>Descendre un canot</strong> choisit le canot le plus rempli. L’outil <strong>Canot</strong> te laisse choisir sur le pont.</p>
+    <h3>Raccourcis</h3><dl><div><dt><kbd>1</kbd>–<kbd>9</kbd> <kbd>I</kbd></dt><dd>Choisir un outil ou inspecter</dd></div><div><dt><kbd>Espace</kbd></dt><dd>Pause ou reprise</dd></div><div><dt><kbd>C</kbd></dt><dd>Changer de vue</dd></div><div><dt><kbd>R</kbd></dt><dd>Recommencer</dd></div><div><dt><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></dt><dd>Viser quand la scène a le focus</dd></div><div><dt><kbd>Entrée</kbd></dt><dd>Appliquer l’outil à la cible</dd></div></dl>
+  </form>
+</dialog>
+<script>
+@@JS@@
+</script>
+</body>
+</html>

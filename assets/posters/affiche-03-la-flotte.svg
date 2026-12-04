@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350" role="img" aria-labelledby="title desc">
+<title id="title">Titanic · Abysses — La flotte des géants</title><desc id="desc">Affiche des paquebots historiques de la flotte jouable.</desc>
+<defs><linearGradient id="shade" x2="0" y2="1"><stop offset="0" stop-color="#08111a" stop-opacity=".48"/><stop offset=".52" stop-color="#08111a" stop-opacity="0"/><stop offset="1" stop-color="#08111a" stop-opacity=".94"/></linearGradient><linearGradient id="gold" x2="0" y2="1"><stop stop-color="#f5daa0"/><stop offset="1" stop-color="#c8a05d"/></linearGradient></defs>
+<image href="affiche-03-la-flotte.png" width="1080" height="1350" preserveAspectRatio="xMidYMid slice"/><rect width="1080" height="1350" fill="url(#shade)"/>
+<rect x="72" y="72" width="936" height="1206" rx="8" fill="none" stroke="#f1d39a" stroke-opacity=".62" stroke-width="2"/><path d="M85 130h140m630 0h140" stroke="#e9cf95" stroke-width="2"/>
+<text x="540" y="142" text-anchor="middle" fill="#f3d99e" font-family="Arial,sans-serif" font-size="23" letter-spacing="8">HUIT NAVIRES À LA BARRE</text>
+<text x="540" y="1060" text-anchor="middle" fill="url(#gold)" font-family="Georgia,serif" font-size="78" letter-spacing="2">La flotte des géants</text><text x="540" y="1130" text-anchor="middle" fill="#fff7e6" font-family="Georgia,serif" font-size="39">Titanic · Britannic · Lusitania · Mauretania</text>
+<path d="M270 1167h540" stroke="#d3b675" stroke-width="2"/><text x="540" y="1222" text-anchor="middle" fill="#e6e2d4" font-family="Arial,sans-serif" font-size="19" letter-spacing="3">OLYMPIC · CARPATHIA · NORMANDIE · QUEEN MARY</text><text x="540" y="1266" text-anchor="middle" fill="#c4d2d6" font-family="Arial,sans-serif" font-size="17" letter-spacing="5">TITANIC · ABYSSES</text>
+</svg>

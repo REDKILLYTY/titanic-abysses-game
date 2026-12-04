@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350" role="img" aria-labelledby="title desc">
+<title id="title">Titanic · Abysses — Le dernier voyage</title><desc id="desc">Affiche du jeu avec le Titanic naviguant de nuit dans l’Atlantique Nord.</desc>
+<defs><linearGradient id="shade" x2="0" y2="1"><stop offset="0" stop-color="#06111b" stop-opacity=".32"/><stop offset=".52" stop-color="#06111b" stop-opacity="0"/><stop offset="1" stop-color="#06111b" stop-opacity=".94"/></linearGradient><linearGradient id="gold" x2="0" y2="1"><stop stop-color="#f3d9a1"/><stop offset="1" stop-color="#c49d5b"/></linearGradient></defs>
+<image href="affiche-01-le-dernier-voyage.png" width="1080" height="1350" preserveAspectRatio="xMidYMid slice"/><rect width="1080" height="1350" fill="url(#shade)"/>
+<rect x="72" y="72" width="936" height="1206" rx="8" fill="none" stroke="#ebd39b" stroke-opacity=".65" stroke-width="2"/><path d="M540 77v28m-15-14h30M540 1244v28m-15-14h30" stroke="#efd39b" stroke-width="2"/>
+<text x="540" y="142" text-anchor="middle" fill="#f1dba8" font-family="Georgia,serif" font-size="25" letter-spacing="9">UNE SIMULATION NAVALE 2D</text>
+<text x="540" y="1060" text-anchor="middle" fill="url(#gold)" font-family="Georgia,serif" font-size="82" letter-spacing="4">TITANIC</text><text x="540" y="1138" text-anchor="middle" fill="#f7f0dc" font-family="Georgia,serif" font-size="48" letter-spacing="14">ABYSSES</text>
+<path d="M270 1167h540" stroke="#d3b675" stroke-width="2"/><text x="540" y="1225" text-anchor="middle" fill="#fff8e9" font-family="Georgia,serif" font-size="43">Le dernier voyage</text><text x="540" y="1270" text-anchor="middle" fill="#d1dce0" font-family="Arial,sans-serif" font-size="19" letter-spacing="4">OBSERVE · INTERVIENS · SAUVE</text>
+</svg>
