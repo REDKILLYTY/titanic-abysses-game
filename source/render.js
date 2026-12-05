@@ -20,6 +20,50 @@ function snapshotSceneUnderlay() {
 const randomSky = seeded(1912);
 const carpathiaReferenceImage = new Image();
 carpathiaReferenceImage.src = '@@CARPATHIA_IMAGE@@';
+let carpathiaEmptyBoatImage = null;
+carpathiaReferenceImage.addEventListener('load', () => {
+  try {
+    const width = carpathiaReferenceImage.naturalWidth;
+    const height = carpathiaReferenceImage.naturalHeight;
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const patchCtx = canvas.getContext('2d', {willReadFrequently: true});
+    patchCtx.drawImage(carpathiaReferenceImage, 0, 0);
+    const image = patchCtx.getImageData(0, 0, width, height);
+    const pixels = image.data;
+    const scale = width / LENGTH;
+    const patchWidth = 35, patchHeight = 12;
+    const boatY = evacuationLayouts.carpathia.y;
+    for (const x of evacuationLayouts.carpathia.stations) {
+      const x0 = Math.max(0, Math.round((x + HALF - patchWidth / 2) * scale));
+      const x1 = Math.min(width, Math.round((x + HALF + patchWidth / 2) * scale));
+      const y0 = Math.max(0, Math.round((boatY - patchHeight / 2 + 177.6) * scale));
+      const y1 = Math.min(height, Math.round((boatY + patchHeight / 2 + 177.6) * scale));
+      for (let y = y0; y < y1; y++) {
+        const left = [0, 0, 0, 0], right = [0, 0, 0, 0];
+        for (let sample = 0; sample < 4; sample++) {
+          const lx = Math.max(0, x0 - 5 + sample), rx = Math.min(width - 1, x1 + sample);
+          for (let channel = 0; channel < 4; channel++) {
+            left[channel] += pixels[(y * width + lx) * 4 + channel] / 4;
+            right[channel] += pixels[(y * width + rx) * 4 + channel] / 4;
+          }
+        }
+        for (let xPixel = x0; xPixel < x1; xPixel++) {
+          const amount = (xPixel - x0) / Math.max(1, x1 - x0 - 1);
+          const offset = (y * width + xPixel) * 4;
+          for (let channel = 0; channel < 4; channel++) {
+            pixels[offset + channel] = left[channel] * (1 - amount) + right[channel] * amount;
+          }
+        }
+      }
+    }
+    patchCtx.putImageData(image, 0, 0);
+    carpathiaEmptyBoatImage = canvas;
+  } catch (error) {
+    console.warn('Le fond des bossoirs du Carpathia n’a pas pu être préparé.', error);
+  }
+});
 const stars = Array.from({length: 150}, () => [randomSky(), randomSky(), randomSky(), randomSky()]);
 const ripples = Array.from({length: 210}, () => [randomSky(), randomSky(), randomSky(), randomSky()]);
 const seabed = Array.from({length: 43}, (_, i) => [-1440 + i * 69, 3 + randomSky() * 24]);
@@ -792,8 +836,26 @@ function drawCarpathiaReference(upperOnly = false) {
 function drawCarpathiaMissingBoats(body) {
   for (const boat of lifeboats) {
     if (boat.state === 'ready' || boat.x < boundary(body.start) || boat.x >= boundary(body.end)) continue;
-    ctx.fillStyle = '#eee7d9';
-    ctx.fillRect(boat.x - 17.5, boat.y - 6, 35, 12);
+    if (carpathiaEmptyBoatImage) {
+      const scale = carpathiaEmptyBoatImage.width / LENGTH;
+      const sx = (boat.x + HALF - 17.5) * scale;
+      const sy = (boat.y + 177.6 - 6) * scale;
+      ctx.drawImage(carpathiaEmptyBoatImage, sx, sy, 35 * scale, 12 * scale, boat.x - 17.5, boat.y - 6, 35, 12);
+    } else {
+      const patch = ctx.createLinearGradient(boat.x, boat.y - 6, boat.x, boat.y + 6);
+      patch.addColorStop(0, '#e8e4da');
+      patch.addColorStop(.52, '#d6d3c9');
+      patch.addColorStop(1, '#bbb9b0');
+      ctx.fillStyle = patch;
+      ctx.beginPath();
+      ctx.moveTo(boat.x - 16, boat.y - 2);
+      ctx.quadraticCurveTo(boat.x - 10, boat.y - 5, boat.x, boat.y - 5);
+      ctx.quadraticCurveTo(boat.x + 11, boat.y - 5, boat.x + 16, boat.y - 2);
+      ctx.lineTo(boat.x + 13, boat.y + 2);
+      ctx.quadraticCurveTo(boat.x, boat.y + 4, boat.x - 13, boat.y + 2);
+      ctx.closePath();
+      ctx.fill();
+    }
   }
 }
 

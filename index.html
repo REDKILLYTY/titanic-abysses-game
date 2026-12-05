@@ -7,7 +7,7 @@
   <meta name="description" content="Titanic · Abysses est un bac à sable naval en 2D : observe les cloisons étanches, ouvre ou colmate des brèches et tente d’évacuer les passagers.">
   <meta property="og:title" content="Titanic · Abysses — simulation navale">
   <meta property="og:description" content="Huit paquebots historiques, 34 outils et une simulation de naufrage à explorer dans ton navigateur.">
-  <meta property="og:image" content="assets/posters/affiche-01-le-dernier-voyage.png">
+  <meta property="og:image" content="assets/posters/affiche-pub-abysses.png">
   <title>Titanic · Abysses — Bac à sable naval</title>
   <link rel="icon" href="favicon.ico">
   <style>
@@ -23,10 +23,11 @@
     @media(max-width:620px){.wrap{width:min(100% - 28px,480px)}.nav{height:63px}.navlinks{display:none}.nav .btn{min-height:38px;padding:0 12px;font-size:.78rem}.hero{grid-template-columns:1fr;padding:48px 0 40px;gap:28px}.hero h1{font-size:3.45rem}.lead{font-size:.96rem;margin:18px 0 21px}.hero-art{width:min(100%,390px);justify-self:center}.stats{grid-template-columns:1fr 1fr;margin-bottom:53px}.stat{padding:14px}.stat:nth-child(3){border-left:0;border-top:1px solid #8e9b9550}.stat:nth-child(4){border-top:1px solid #8e9b9550}.stat strong{font-size:1.43rem}.section-title{display:block}.section-title p{margin-top:8px}.features{grid-template-columns:1fr;margin-bottom:55px}.feature{min-height:0}.fleet{grid-template-columns:1fr;padding:21px;margin-bottom:55px}.fleet h2{font-size:2rem}.ships{gap:4px}.posters{grid-template-columns:1fr 1fr;gap:12px;margin-bottom:55px}.poster:last-child{grid-column:1/-1;width:calc(50% - 6px);justify-self:center}.footer{flex-direction:column}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.poster,.btn{transition:none}}
   </style>
+  <style>.brand-logo{width:53px;height:53px;object-fit:contain;filter:drop-shadow(0 3px 6px #0007)}</style>
 </head>
 <body>
   <header class="wrap nav">
-    <a class="brand" href="#haut" aria-label="Titanic Abysses, accueil"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 15h18l-3 5H6zM7 15v-4h10v4M10 11V7h4v4M2 22c2 0 2-1 4-1s2 1 4 1 2-1 4-1 2 1 4 1 2-1 4-1"/></svg></span><span class="wordmark">TITANIC · ABYSSES<small>SIMULATION NAVALE</small></span></a>
+    <a class="brand" href="#haut" aria-label="Titanic Abysses, accueil"><img class="brand-logo" src="assets/brand/logo-abysses.png" alt=""><span class="wordmark">TITANIC · ABYSSES<small>SIMULATION NAVALE</small></span></a>
     <nav class="navlinks"><a href="#experience">Le jeu</a><a href="#flotte">La flotte</a><a href="#affiches">Affiches</a></nav>
     <a class="btn" href="game/flooding-v3/">Jouer <span aria-hidden="true">↗</span></a>
   </header>
@@ -36,7 +37,7 @@
         <p class="lead">Prends la barre d’un paquebot historique et observe son naufrage en temps réel. Ouvre une brèche, suis l’eau dans les compartiments, ferme les portes étanches, tente une réparation et organise l’évacuation. Chaque geste modifie l’équilibre, la gîte et la vitesse à laquelle le navire sombre.</p>
         <div class="actions"><a class="btn" href="game/flooding-v3/">Lancer la simulation <span aria-hidden="true">→</span></a><a class="btn secondary" href="downloads/Titanic-Abysses-Flooding-v3.exe" download>Télécharger pour Windows</a><a class="btn secondary" href="downloads/Titanic-Abysses-Flooding-v3.html" download>Version hors ligne</a></div>
       </div>
-      <a class="hero-art" href="assets/posters/affiche-01-le-dernier-voyage.svg" aria-label="Ouvrir l’affiche Le dernier voyage"><img src="assets/posters/affiche-01-le-dernier-voyage.svg" alt="Titanic naviguant de nuit, affiche du jeu Titanic Abysses"><span class="hero-note">ATLANTIQUE NORD · 1912</span></a>
+      <a class="hero-art" href="assets/posters/affiche-pub-abysses.png" aria-label="Voir l’affiche de lancement Abysses"><img src="assets/posters/affiche-pub-abysses.png" alt="Affiche de publicité du jeu Abysses : le Titanic sombre sous la lune"><span class="hero-note">AFFICHE DE LANCEMENT · ABYSSES</span></a>
     </section>
     <div class="stats" aria-label="Contenu du jeu"><div class="stat"><strong>08</strong><span>navires jouables</span></div><div class="stat"><strong>34</strong><span>outils de simulation</span></div><div class="stat"><strong>03</strong><span>vues du navire</span></div><div class="stat"><strong>∞</strong><span>expériences libres</span></div></div>
     <section id="experience" aria-labelledby="experience-title"><div class="section-title"><h2 id="experience-title">Regarde le naufrage<br>se dérouler, compartiment par compartiment.</h2><p>Une expérience jouable dans le navigateur, pensée pour expérimenter : la simulation continue même lorsque tu changes de vue ou de stratégie.</p></div>
@@ -51,8 +52,9 @@
       </div>
     </section>
     <section id="flotte" class="fleet"><div><p class="eyebrow">La flotte</p><h2>Huit navires, huit silhouettes.</h2><p>Du Titanic et du Britannic aux paquebots Lusitania et Mauretania, chaque navire possède sa propre forme, ses ponts, ses cheminées et son comportement de stabilité. Choisis une coque et lance ton expérience libre.</p><a class="btn secondary" href="game/flooding-v3/">Choisir un navire <span aria-hidden="true">→</span></a></div><div class="ships" aria-label="Navires disponibles"><span>RMS Titanic</span><span>HMHS Britannic</span><span>RMS Olympic</span><span>RMS Carpathia</span><span>RMS Lusitania</span><span>RMS Mauretania</span><span>Normandie</span><span>Queen Mary</span></div></section>
-    <section id="affiches" aria-labelledby="posters-title"><div class="section-title"><h2 id="posters-title">Trois affiches du jeu</h2><p>Ouvre une affiche pour l’afficher en grand. Les fichiers SVG incluent le titre et sont prêts à être partagés ou imprimés.</p></div>
+    <section id="affiches" aria-labelledby="posters-title"><div class="section-title"><h2 id="posters-title">Affiche de lancement et visuels du jeu</h2><p>Affiche promotionnelle en haute résolution et visuels SVG à ouvrir, télécharger ou partager.</p></div>
       <div class="posters">
+        <a class="poster" href="assets/posters/affiche-pub-abysses.png" download><img src="assets/posters/affiche-pub-abysses.png" alt="Affiche de lancement Titanic Abysses, navire dans une mer nocturne"><span>Affiche de lancement <small>PNG · HD</small></span></a>
         <a class="poster" href="assets/posters/affiche-01-le-dernier-voyage.svg" download><img src="assets/posters/affiche-01-le-dernier-voyage.svg" alt="Affiche Le dernier voyage"><span>Le dernier voyage <small>SVG · PNG</small></span></a>
         <a class="poster" href="assets/posters/affiche-02-inondation.svg" download><img src="assets/posters/affiche-02-inondation.svg" alt="Affiche L’eau trouve son chemin"><span>L’eau trouve son chemin <small>SVG · PNG</small></span></a>
         <a class="poster" href="assets/posters/affiche-03-la-flotte.svg" download><img src="assets/posters/affiche-03-la-flotte.svg" alt="Affiche La flotte des géants"><span>La flotte des géants <small>SVG · PNG</small></span></a>

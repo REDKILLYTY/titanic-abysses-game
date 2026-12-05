@@ -22,7 +22,8 @@ Le jeu ne nécessite aucun compte, serveur ou fichier externe pour fonctionner. 
 - Perforations et déchirures de tailles différentes selon l’outil; les ouvertures montrent la mer à travers la coque, avec rebords de tôle rabattus.
 - Musique originale en mineur qui démarre quand le naufrage devient critique; le son peut être coupé. Cloche et corne de brume synthétisées sans fichier externe.
 - Gîte, rupture de coque, pannes, incendie, pompes, canots et passagers.
-- Trois affiches en SVG et PNG dans `assets/posters/`.
+- Logo illustré Abysses en PNG transparent et en ICO dans `assets/brand/`, ainsi qu’une affiche promotionnelle HD dans `assets/posters/affiche-pub-abysses.png`.
+- Trois affiches complémentaires en SVG et PNG dans `assets/posters/`.
 
 ## Références
 
