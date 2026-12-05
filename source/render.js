@@ -5,6 +5,18 @@ function seeded(seed) {
   };
 }
 
+const sceneUnderlay = document.createElement('canvas');
+const sceneUnderlayCtx = sceneUnderlay.getContext('2d');
+function snapshotSceneUnderlay() {
+  if (sceneUnderlay.width !== canvas.width || sceneUnderlay.height !== canvas.height) {
+    sceneUnderlay.width = canvas.width;
+    sceneUnderlay.height = canvas.height;
+  }
+  sceneUnderlayCtx.setTransform(1, 0, 0, 1, 0, 0);
+  sceneUnderlayCtx.clearRect(0, 0, sceneUnderlay.width, sceneUnderlay.height);
+  sceneUnderlayCtx.drawImage(canvas, 0, 0);
+}
+
 const randomSky = seeded(1912);
 const carpathiaReferenceImage = new Image();
 carpathiaReferenceImage.src = '@@CARPATHIA_IMAGE@@';
@@ -578,99 +590,113 @@ function drawCompartments(body) {
 function drawBreach(i) {
   const section = sections[i];
   if (section.hole < .025) return;
-  const profiles = section.breachProfiles?.length ? section.breachProfiles : [{x:centerOf(i),y:section.breachY,radius:8+section.hole*14,seed:i*17,kind:'tear'}];
+  const profiles = section.breachProfiles?.length ? section.breachProfiles : [{x:centerOf(i),y:section.breachY,radius:3+section.hole*4,seed:i*17,kind:'tear'}];
   for (const profile of profiles) {
-    if (profile.radius < 2.5) continue;
+    if (profile.radius < 1.5) continue;
     const {rx, ry} = breachDimensions(profile);
     const puncture = profile.kind === 'puncture';
-    const jaggedness = puncture ? .045 : profile.kind === 'blast' ? .19 : .115;
-    const count = puncture ? 22 : 26;
+    const jaggedness = puncture ? .055 : profile.kind === 'blast' ? .22 : .14;
+    const count = puncture ? 16 : profile.kind === 'blast' ? 12 : 10;
     const points = [];
     for (let n = 0; n < count; n++) {
       const angle = n * Math.PI * 2 / count;
-      const edge = 1 + jaggedness * (Math.sin(n * 7.31 + profile.seed) * .64 + Math.sin(n * 2.19 + profile.seed * .8) * .36);
+      const edge = 1 + jaggedness * (Math.sin(n * 2.73 + profile.seed) * .68 + Math.sin(n * 5.17 + profile.seed * .8) * .32);
       points.push([Math.cos(angle) * rx * edge, Math.sin(angle) * ry * edge]);
     }
     ctx.save();
     ctx.translate(profile.x, profile.y);
     ctx.rotate(profile.angle ?? 0);
-    const halo = ctx.createRadialGradient(0, 0, Math.min(rx, ry) * .22, 0, 0, Math.max(rx, ry) * 1.7);
-    halo.addColorStop(0, '#050a0ed1');
-    halo.addColorStop(.42, '#101a1d9c');
-    halo.addColorStop(1, '#121a1800');
-    ctx.beginPath();
-    ctx.ellipse(0, 0, rx * 1.42, ry * 2.05, 0, 0, Math.PI * 2);
-    ctx.fillStyle = halo;
-    ctx.fill();
 
+    // Close contact shadow, followed by a narrow exposed-metal edge.
     ctx.beginPath();
-    ctx.moveTo(points[0][0] * 1.18, points[0][1] * 1.18);
-    for (const point of points.slice(1)) ctx.lineTo(point[0] * 1.18, point[1] * 1.18);
+    ctx.moveTo(points[0][0] * 1.24, points[0][1] * 1.24);
+    for (const [px, py] of points.slice(1)) ctx.lineTo(px * 1.24, py * 1.24);
+    ctx.closePath();
+    ctx.fillStyle = '#0206089e';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(points[0][0] * 1.06, points[0][1] * 1.06);
+    for (const [px, py] of points.slice(1)) ctx.lineTo(px * 1.06, py * 1.06);
     ctx.closePath();
     const rim = ctx.createLinearGradient(-rx, -ry, rx, ry);
-    rim.addColorStop(0, '#c99a6b');
-    rim.addColorStop(.25, '#715440');
-    rim.addColorStop(.58, '#3c3830');
-    rim.addColorStop(1, '#9d6d4e');
+    rim.addColorStop(0, '#8e8d80');
+    rim.addColorStop(.26, '#414746');
+    rim.addColorStop(.67, '#252d30');
+    rim.addColorStop(1, '#726e5e');
     ctx.fillStyle = rim;
     ctx.fill();
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = puncture ? 1.05 : 1.6;
-    ctx.strokeStyle = '#d0a276';
+    ctx.lineJoin = 'bevel';
+    ctx.lineWidth = puncture ? .7 : 1;
+    ctx.strokeStyle = '#9b9279';
     ctx.stroke();
 
     const inner = points.map(([px, py], n) => {
-      const scale = puncture ? .72 + .025 * Math.sin(n * 2 + profile.seed) : .59 + .075 * Math.sin(n * 2.7 + profile.seed);
-      return [px * scale, py * scale];
+      const scale = puncture ? .78 + .018 * Math.sin(n * 2 + profile.seed) : .78 + .045 * Math.sin(n * 2.7 + profile.seed);
+      return [px * scale + rx * .025, py * scale + ry * .04];
     });
     ctx.beginPath();
     ctx.moveTo(inner[0][0], inner[0][1]);
     for (const point of inner.slice(1)) ctx.lineTo(point[0], point[1]);
     ctx.closePath();
-    const voidFill = ctx.createRadialGradient(-rx * .12, -ry * .18, 1, 0, 0, Math.max(rx, ry));
-    voidFill.addColorStop(0, '#010407');
-    voidFill.addColorStop(.72, '#071118');
-    voidFill.addColorStop(1, '#101b20');
-    ctx.fillStyle = voidFill;
-    ctx.fill();
-    ctx.strokeStyle = '#111d21';
-    ctx.lineWidth = .9;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(inner[0][0], inner[0][1]);
+    for (const point of inner.slice(1)) ctx.lineTo(point[0], point[1]);
+    ctx.closePath();
+    ctx.clip();
+    if (!cutaway && sceneUnderlay.width === canvas.width && sceneUnderlay.height === canvas.height) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(sceneUnderlay, 0, 0);
+    } else {
+      const voidFill = ctx.createLinearGradient(0, -ry, 0, ry);
+      voidFill.addColorStop(0, '#030708');
+      voidFill.addColorStop(.55, '#080d0f');
+      voidFill.addColorStop(1, sections[i].water > .03 ? '#173640' : '#151a19');
+      ctx.fillStyle = voidFill;
+      ctx.fillRect(-rx, -ry, rx * 2, ry * 2);
+    }
+    ctx.restore();
+    ctx.beginPath();
+    ctx.moveTo(inner[0][0], inner[0][1]);
+    for (const point of inner.slice(1)) ctx.lineTo(point[0], point[1]);
+    ctx.closePath();
+    ctx.strokeStyle = '#101719';
+    ctx.lineWidth = .65;
     ctx.stroke();
 
     if (!puncture) {
+      // One curled plate lip gives the tear depth without a glowing ring.
       ctx.beginPath();
-      ctx.moveTo(-rx * .48, -ry * .28);
-      ctx.quadraticCurveTo(-rx * .9, -ry * .86, -rx * 1.13, -ry * .32);
-      ctx.quadraticCurveTo(-rx * 1.03, ry * .04, -rx * .55, ry * .14);
-      ctx.quadraticCurveTo(-rx * .28, ry * .22, -rx * .4, ry * .01);
+      ctx.moveTo(-rx * .66, -ry * .23);
+      ctx.quadraticCurveTo(-rx * .91, -ry * .65, -rx * 1.02, -ry * .17);
+      ctx.lineTo(-rx * .72, ry * .16);
+      ctx.quadraticCurveTo(-rx * .48, ry * .09, -rx * .46, -ry * .02);
       ctx.closePath();
-      ctx.fillStyle = profile.kind === 'blast' ? '#52534c' : '#625644';
+      const flap = ctx.createLinearGradient(-rx, -ry, -rx * .35, ry * .2);
+      flap.addColorStop(0, '#777467');
+      flap.addColorStop(.5, '#464a47');
+      flap.addColorStop(1, '#252b2b');
+      ctx.fillStyle = flap;
       ctx.fill();
-      ctx.strokeStyle = '#c29b70';
-      ctx.lineWidth = .9;
+      ctx.strokeStyle = '#9b8d72';
+      ctx.lineWidth = .65;
       ctx.stroke();
       ctx.beginPath();
-      ctx.moveTo(rx * .24, ry * .43);
-      ctx.quadraticCurveTo(rx * .7, ry * .86, rx * .99, ry * .35);
-      ctx.strokeStyle = '#d0a778';
-      ctx.lineWidth = 1.05;
+      ctx.moveTo(rx * .37, ry * .47);
+      ctx.quadraticCurveTo(rx * .63, ry * .65, rx * .9, ry * .27);
+      ctx.strokeStyle = '#857e69';
+      ctx.lineWidth = .7;
       ctx.stroke();
     }
 
-    for (let n = 1; n < points.length; n += puncture ? 5 : 3) {
-      const outer = points[n], inside = inner[n];
-      line(outer[0] * 1.1, outer[1] * 1.1, inside[0], inside[1],
-        n % 2 ? '#b1865e' : '#36352f', puncture ? .55 : .8);
-    }
     if (profile.kind === 'blast') {
-      for (let crack = 0; crack < 7; crack++) {
-        const angle = crack * Math.PI * 2 / 7 + profile.seed * .003;
-        const reach = 1.38 + .18 * Math.sin(crack * 8 + profile.seed);
+      for (const crack of [-1, 1]) {
         ctx.beginPath();
-        ctx.moveTo(Math.cos(angle) * rx * .8, Math.sin(angle) * ry * .8);
-        ctx.lineTo(Math.cos(angle + .08) * rx * reach, Math.sin(angle + .08) * ry * reach);
-        ctx.strokeStyle = '#b385606e';
-        ctx.lineWidth = .75;
+        ctx.moveTo(crack * rx * .72, -ry * .18);
+        ctx.lineTo(crack * rx * 1.18, -ry * .52);
+        ctx.lineTo(crack * rx * 1.31, -ry * .41);
+        ctx.strokeStyle = '#343a38b8';
+        ctx.lineWidth = .8;
         ctx.stroke();
       }
     }
@@ -692,8 +718,8 @@ function drawBreachFlow(body, index, opening) {
     const landing = Math.min(wellBottom() - 1, Math.max(opening.y + 3, level));
     const travel = landing - opening.y;
     const side = section.side < 0 ? -1 : 1;
-    const reach = 3 + force * 7;
-    const width = .55 + force * 1.15;
+    const reach = 2 + force * 5;
+    const width = .28 + force * .62;
     ctx.save();
     ctx.beginPath();
     ctx.rect(boundary(index), wellTop, boundary(index + 1) - boundary(index), wellHeight() + 1);
@@ -707,16 +733,16 @@ function drawBreachFlow(body, index, opening) {
     ctx.quadraticCurveTo(opening.x - side * reach * .1, opening.y + travel * .38,
       opening.x + width, opening.y);
     ctx.closePath();
-    ctx.fillStyle = 'rgba(77, 183, 207,' + (.24 + force * .3) + ')';
+    ctx.fillStyle = 'rgba(77, 183, 207,' + (.14 + force * .22) + ')';
     ctx.fill();
     ctx.beginPath();
     ctx.moveTo(opening.x, opening.y + 1);
     ctx.quadraticCurveTo(opening.x + side * reach * .42, opening.y + travel * .53,
       opening.x + side * reach * .38, landing - .5);
     ctx.strokeStyle = '#d5fff0b5';
-    ctx.lineWidth = .55 + force * .8;
+    ctx.lineWidth = .35 + force * .5;
     ctx.stroke();
-    ellipse(opening.x + side * reach * .55, landing, 1.5 + force * 2.8, .7 + force, '#d0fff1a0');
+    ellipse(opening.x + side * reach * .55, landing, .8 + force * 1.4, .45 + force * .5, '#d0fff17e');
     ctx.restore();
   }
   if (section.pressure > 0 && opening.y > localSurface) {
@@ -806,7 +832,7 @@ function drawBody(body) {
   for (let i = body.start; i < body.end; i++) {
     const section=sections[i];
     if(section.hole<.025)continue;
-    const openings=section.breachProfiles?.length?section.breachProfiles:[{x:centerOf(i),y:section.breachY,radius:8+section.hole*14,seed:i*17,kind:'tear'}];
+    const openings=section.breachProfiles?.length?section.breachProfiles:[{x:centerOf(i),y:section.breachY,radius:3+section.hole*4,seed:i*17,kind:'tear'}];
     for(const opening of openings)drawBreachFlow(body,i,opening);
   }
   for(let i=body.start;i<body.end;i++)if(sections[i].fire>.04){
@@ -915,6 +941,7 @@ function drawFrame(realDt) {
   }
   for (const body of bodies) { drawReflection(body, water); drawWake(body, water); }
   for (const ice of icebergs) drawIceberg(ice);
+  if (sections.some(section => section.hole > .025)) snapshotSceneUnderlay();
   for (const body of bodies) drawBody(body);
   drawEvacuation();
   ctx.save();

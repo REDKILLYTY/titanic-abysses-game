@@ -77,6 +77,11 @@ function navigateBody(body, loads, dt) {
     body.sinking = true;
     body.landingX = clamp(body.x + (body.spread ?? 0) * 85, -2400, 2400);
   }
+  if (!body.musicCuePlayed && (body.sinking || (water > .24 && (Math.abs(body.angle) > .18 || body.y > 20)))) {
+    body.musicCuePlayed = true;
+    startSinkingMusic();
+    logEvent('Le naufrage devient critique.');
+  }
   const demand = clamp(peak / 13 + Math.max(0, Math.abs(body.angle) - .19) * .80, 0, 1.3);
   body.strain = lerp(body.strain ?? 0, demand, Math.min(1, dt * .29));
   body.fatigue = clamp((body.fatigue ?? 0) + (demand > .67 ? (demand - .67) * .041 : -.018) * dt, 0, 1.1);

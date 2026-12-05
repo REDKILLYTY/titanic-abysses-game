@@ -79,6 +79,7 @@ let scale = 1, pixelRatio = 1, viewW = 1000, viewH = 570;
 const originY = () => viewH * .62;
 
 function resetSimulation() {
+  stopSinkingMusic();
   const {widths} = ships[shipId];
   TOTAL = widths.length;
   const totalWidth = widths.reduce((a, b) => a + b);
@@ -87,7 +88,7 @@ function resetSimulation() {
   sections = Array.from({length: TOTAL}, () => ({water: 0, hole: 0, breachY: 27, breachProfiles: [], stream: 0, pressure: 0, fire: 0, foam: 0, bulkheadDamage: 0}));
   spillways = Array.from({length: TOTAL}, () => 0);
   spillwaySills = Array.from({length: TOTAL}, () => wellBottom() - 3);
-  bodies = [{start: 0, end: TOTAL, x: 0, y: shipId === 'carpathia' ? -1 : INITIAL_Y, vy: 0, vx: 0, angle: 0, av: 0}];
+  bodies = [{start: 0, end: TOTAL, x: 0, y: shipId === 'carpathia' ? -1 : INITIAL_Y, vy: 0, vx: 0, angle: 0, av: 0, musicCuePlayed: false}];
   icebergs = [];
   waves = [];
   particles = [];
@@ -171,38 +172,39 @@ function openBreach(index, y, amount, x = centerOf(index), kind = 'tear') {
   const localX = clamp(x, boundary(index) + 5, boundary(index + 1) - 5);
   const existing = section.breachProfiles.find(profile => Math.abs(profile.x - localX) < 28 && Math.abs(profile.y - y) < 17);
   if (existing) {
-    existing.radius = clamp(existing.radius + amount * (kind === 'blast' ? 12 : 8), 3.5, kind === 'blast' ? 42 : 32);
+    existing.radius = clamp(existing.radius + amount * (kind === 'blast' ? 5.2 : 2.8), 2.6, kind === 'blast' ? 18 : 12);
     if (kind === 'blast' || (kind === 'tear' && existing.kind === 'puncture')) existing.kind = kind;
     existing.damage = clamp((existing.damage ?? 0) + amount * .42, 0, 1);
-    existing.rx = existing.radius * (existing.kind === 'puncture' ? 1.05 : 1.48);
-    existing.ry = existing.radius * (existing.kind === 'puncture' ? .9 : .58);
+    existing.rx = existing.radius * (existing.kind === 'puncture' ? 1.08 : existing.kind === 'blast' ? 1.56 : 1.30);
+    existing.ry = existing.radius * (existing.kind === 'puncture' ? .78 : existing.kind === 'blast' ? .72 : .43);
   } else if (section.breachProfiles.length < 6) {
     const radius = kind === 'puncture'
-      ? clamp(4 + amount * 7, 4, 12)
+      ? clamp(2.6 + amount * 2.8, 2.6, 6)
       : kind === 'blast'
-        ? clamp(13 + amount * 19, 13, 42)
-        : clamp(8 + amount * 14, 8, 32);
+        ? clamp(7 + amount * 10, 7, 18)
+        : clamp(3.8 + amount * 6.4, 4, 11);
     section.breachProfiles.push({
       x: localX, y, radius,
-      rx: radius * (kind === 'puncture' ? 1.05 : 1.48),
-      ry: radius * (kind === 'puncture' ? .9 : .58),
+      rx: radius * (kind === 'puncture' ? 1.08 : kind === 'blast' ? 1.56 : 1.30),
+      ry: radius * (kind === 'puncture' ? .78 : kind === 'blast' ? .72 : .43),
       angle: kind === 'puncture' ? 0 : (Math.random() - .5) * .42,
       seed: Math.random() * 1000, damage: clamp(amount, 0, 1), kind
     });
   } else {
     const largest = section.breachProfiles.reduce((a, b) => a.radius > b.radius ? a : b);
-    largest.radius = clamp(largest.radius + amount * 8, 3.5, 42);
-    largest.rx = largest.radius * (largest.kind === 'puncture' ? 1.05 : 1.48);
-    largest.ry = largest.radius * (largest.kind === 'puncture' ? .9 : .58);
+    largest.radius = clamp(largest.radius + amount * (kind === 'blast' ? 4.5 : 2.5), 2.6, 18);
+    largest.rx = largest.radius * (largest.kind === 'puncture' ? 1.08 : largest.kind === 'blast' ? 1.56 : 1.30);
+    largest.ry = largest.radius * (largest.kind === 'puncture' ? .78 : largest.kind === 'blast' ? .72 : .43);
   }
   section.hole = clamp(section.hole + amount, 0, 1);
 }
 
 function breachDimensions(profile) {
   const radius = profile.radius ?? 6;
+  const kind = profile.kind ?? 'tear';
   return {
-    rx: profile.rx ?? radius * (profile.kind === 'puncture' ? 1.05 : 1.48),
-    ry: profile.ry ?? radius * (profile.kind === 'puncture' ? .9 : .58)
+    rx: profile.rx ?? radius * (kind === 'puncture' ? 1.08 : kind === 'blast' ? 1.56 : 1.30),
+    ry: profile.ry ?? radius * (kind === 'puncture' ? .78 : kind === 'blast' ? .72 : .43)
   };
 }
 
@@ -336,9 +338,9 @@ function applyTool(point, isInitial, dt = 0) {
     section.hole = clamp(section.hole - (tool === 'repair' ? (isInitial ? .40 + .28 * strength : dt * (.44 + .7 * strength)) : tool === 'patch' ? .58 : tool === 'weld' ? (isInitial ? .23 : dt * .34) : tool === 'foam' ? .08 : 0), 0, 1);
     if (section.hole < .015) section.hole = 0;
     if (section.breachProfiles?.length) for (const profile of section.breachProfiles) {
-      profile.radius = clamp(profile.radius - (isInitial ? 4 + strength * 5 : dt * 8), 0, 42);
-      profile.rx = profile.radius * (profile.kind === 'puncture' ? 1.05 : 1.48);
-      profile.ry = profile.radius * (profile.kind === 'puncture' ? .9 : .58);
+      profile.radius = clamp(profile.radius - (isInitial ? 2 + strength * 2.4 : dt * 4.5), 0, 18);
+      profile.rx = profile.radius * (profile.kind === 'puncture' ? 1.08 : profile.kind === 'blast' ? 1.56 : 1.30);
+      profile.ry = profile.radius * (profile.kind === 'puncture' ? .78 : profile.kind === 'blast' ? .72 : .43);
     }
     if (section.hole < .015) section.hole = 0;
     if (isInitial) {
@@ -520,6 +522,7 @@ function advance(dt) {
   if (overloaded) splitBody(overloaded);
   updateEvacuation(dt);
   advanceSystems(dt);
+  if (bodies.length && bodies.every(body => body.grounded)) stopSinkingMusic();
 
   for (const particle of particles) {
     particle.life -= dt;
@@ -575,7 +578,9 @@ function updateHud() {
   $('angle').innerHTML = `${angle} <small>°</small>`;
   $('depth').innerHTML = `${depth.toLocaleString('fr-FR')} <small>m</small>`;
   $('elapsed').textContent = formatClock(simTime);
-  $('heel-label').textContent='Gîte '+Math.round((focus.roll??0)*180/Math.PI)+'°';
+  const heelLabel = 'Gîte '+Math.round((focus.roll??0)*180/Math.PI)+'°';
+  $('heel-label').textContent = heelLabel;
+  $('bridge-heel-label').textContent = heelLabel;
   const heel = Math.round((focus.roll || 0) * 180 / Math.PI);
   $('dial-heel').textContent = heel+'°';
   $('dial-water').textContent = flood+' %';

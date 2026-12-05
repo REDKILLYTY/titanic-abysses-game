@@ -195,6 +195,162 @@ dialog dd { margin: 0; }
 @media(max-width:700px){.workspace{padding:0 4px 8px;}.stage{height:52dvh;min-height:260px;}.console{gap:5px;padding:6px 3px;flex-wrap:wrap;}.instrument{width:55px;}.dial{width:49px;}.instruments,.console-switches{gap:3px;}.lever,.whistle{font-size:10px;padding:4px;}.topbar{padding:7px;}.header-actions{gap:4px;}#settings{font-size:11px;padding:5px;}}
 @media(max-width:540px){.topbar{flex-wrap:wrap;gap:5px;}.header-actions{margin-left:auto;}}
 
+/* Interface de passerelle inspirée de la disposition de Floating Sandbox. */
+html, body { width:100%; height:100%; overflow:hidden; }
+body { min-width:320px; background:#0b2637; font-family:Tahoma,'Segoe UI',sans-serif; }
+.classic-frame { position:relative; z-index:8; height:52px; color:#161616; border-bottom:1px solid #6c6c68; box-shadow:0 1px 3px #0007; }
+.caption-bar { height:24px; display:flex; align-items:center; gap:7px; padding:0 9px; color:#242424; background:linear-gradient(#fbfbf9,#e8e7e1); border-bottom:1px solid #d2d0c8; font:12px Tahoma,'Segoe UI',sans-serif; }
+.caption-icon { display:inline-grid; place-items:center; width:16px; height:16px; color:#273a3e; }
+.caption-icon > canvas { width:15px; height:15px; }
+.caption-bar strong { font-weight:600; }
+.caption-separator { color:#8a8882; }
+.caption-ship { color:#4c4a44; }
+.caption-build { margin-left:auto; color:#77736a; font-size:9px; letter-spacing:.12em; }
+.menubar { height:28px; display:flex; align-items:stretch; justify-content:space-between; padding:0 7px; background:linear-gradient(#f5f4ef,#e9e7df); border-bottom:1px solid #b7b4aa; }
+.menu-items { display:flex; align-items:stretch; gap:1px; }
+.menu-item, .menu-drop > summary { display:flex; align-items:center; min-height:26px; padding:0 9px; border:0; border-radius:0; color:#151515; background:transparent; font:12px Tahoma,'Segoe UI',sans-serif; cursor:pointer; list-style:none; user-select:none; }
+.menu-drop > summary::-webkit-details-marker { display:none; }
+.menu-item:hover, .menu-drop[open] > summary, .menu-drop > summary:hover { background:#d8d6cf; }
+.menu-drop { position:relative; display:flex; align-items:stretch; }
+.menu-popup { position:absolute; z-index:30; top:26px; left:0; min-width:210px; padding:4px; background:#f6f5f0; border:1px solid #88867f; box-shadow:2px 4px 10px #0005; }
+.menu-popup button { display:flex; align-items:center; width:100%; gap:8px; padding:7px 10px; border:0; border-radius:0; background:transparent; color:#191919; text-align:left; font:12px Tahoma,'Segoe UI',sans-serif; }
+.menu-popup button:hover { background:#d9e7ee; }
+.menu-popup [data-icon] > canvas { width:15px; height:15px; }
+.menu-readout { display:flex; align-items:center; padding:0 6px; color:#141414; }
+.fps-counter { font:12px ui-monospace,Consolas,monospace; white-space:nowrap; }
+.fps-counter b { font-weight:500; }
+.workspace { width:100%; height:calc(100dvh - 52px); min-height:0; margin:0; padding:0; overflow:hidden; display:block; }
+.viewer { display:flex; flex-direction:column; width:100%; height:100%; min-height:0; overflow:hidden; border:0; border-radius:0; background:#102f43; box-shadow:none; }
+.workbench { position:fixed; z-index:10; top:52px; right:auto; bottom:auto; left:0; width:min(390px,92vw); max-height:min(70dvh,calc(100dvh - 205px)); height:auto; overflow:auto; border-radius:0 6px 0 0; }
+.stage { position:relative; flex:1 1 auto; height:auto; min-height:250px; overflow:hidden; isolation:isolate; border-bottom:1px solid #6d685d; background:#168ac7; }
+.stage > canvas { width:100%; height:100%; cursor:crosshair; touch-action:none; }
+.scene-top, .scene-bottom { position:absolute; z-index:3; left:12px; right:12px; display:flex; justify-content:space-between; gap:10px; pointer-events:none; }
+.scene-top { top:10px; align-items:flex-start; }
+.scene-bottom { bottom:10px; align-items:flex-end; }
+.ship-tag { padding:0; border:0; background:transparent; box-shadow:none; backdrop-filter:none; text-shadow:0 1px 3px #00101aa8; }
+.ship-meta { margin:0; color:#101c20; font:11px ui-monospace,Consolas,monospace; letter-spacing:.02em; text-transform:none; text-shadow:0 1px 2px #c5ebffbd; }
+.scene-state { gap:3px; }
+.ship-status, #scene-weather { border:1px solid #263d455c; border-radius:2px; background:#e1e3d6c9; box-shadow:0 1px 3px #00101a55; color:#173027; text-shadow:none; backdrop-filter:none; }
+.ship-status { min-height:23px; padding:3px 7px; font-size:11px; }
+.ship-status i { width:6px; height:6px; }
+#scene-weather { padding:3px 6px; color:#1e3036; font-size:10px; }
+.telemetry { position:absolute; z-index:3; top:43px; left:12px; width:min(520px,calc(100% - 24px)); display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); border:1px solid #59605a6e; border-radius:2px; background:#172a2d9e; box-shadow:0 2px 6px #00101944; pointer-events:none; }
+.metric { min-height:36px; gap:5px; padding:4px 6px; border:0; color:#f2eee0; }
+.metric + .metric { border-left:1px solid #d7d1bb35; }
+.metric-icon { width:18px; height:18px; border-radius:2px; color:#e7d6a5; background:#182b30b8; }
+.metric-icon > canvas { width:15px; height:15px; }
+.metric-label { color:#d5d3c7; font:9px Tahoma,'Segoe UI',sans-serif; text-transform:uppercase; }
+.metric strong { margin-top:1px; color:#fff9e9; font:600 11px ui-monospace,Consolas,monospace; }
+.metric small { font-size:9px; }
+.metric-track { max-width:32px; height:3px; margin-bottom:5px; }
+.scene-hint { max-width:min(440px,65vw); min-height:25px; padding:4px 7px; border:1px solid #233b435a; border-radius:2px; background:#12242bbc; box-shadow:0 1px 3px #0004; color:#f0ead6; font-size:10px; backdrop-filter:blur(2px); }
+.scene-hint [data-icon] { color:#e6c77e; }
+.scene-hint [data-icon] > canvas { width:14px; height:14px; }
+.view-actions { min-height:29px; padding:1px; border:1px solid #34494c75; border-radius:2px; background:#172527b8; box-shadow:0 1px 3px #0004; backdrop-filter:none; pointer-events:auto; }
+.view-actions .view-button { width:26px; min-height:25px; border-radius:1px; }
+.view-actions output { color:#f2e8cc; font-size:10px; }
+.evacuation { position:absolute; z-index:4; left:12px; bottom:49px; width:min(405px,calc(100% - 24px)); min-height:37px; gap:8px; padding:4px 7px; border:1px solid #6d6959a8; border-radius:2px; background:#192626c7; box-shadow:0 2px 6px #0004; backdrop-filter:blur(2px); }
+.evac-label { min-width:89px; gap:5px; }
+.evac-label .metric-icon { width:19px; height:19px; }
+.evac-label strong { color:#f1e7ca; font:600 10px Tahoma,'Segoe UI',sans-serif; }
+#evac-status { color:#c6cabb; font-size:9px; }
+.evac-counts { gap:3px 9px; color:#d5d2c3; font:9px Tahoma,'Segoe UI',sans-serif; }
+.evac-counts strong { color:#f1cd7b; font-size:9px; }
+#launch-boat { min-height:25px; padding:0 6px; border-radius:2px; font-size:9px; }
+#launch-boat > span > canvas { width:14px; height:14px; }
+.compartment-panel { flex:none; padding:5px 9px; border-top:1px solid #849894; border-bottom:1px solid #596967; background:linear-gradient(#d5d1c3,#a8aaa4); color:#172126; }
+.compartment-head { color:#2b3636; font-size:10px; }
+.compartment-head strong { color:#1a2222; }
+.compartment-cell { min-height:20px; border-color:#64797b; border-radius:1px; color:#132528; font-size:9px; }
+.inspection { margin-top:3px; color:#354044; font-size:9px; }
+.console { position:relative; z-index:5; flex:0 0 157px; min-height:157px; display:flex; flex-direction:column; justify-content:space-between; gap:0; padding:0; overflow:hidden; border:0; border-top:4px ridge #817d73; border-bottom:2px solid #171d1f; color:#282b2a; background:#747774; box-shadow:inset 0 3px 5px #10151666,0 -2px 6px #00101a66; }
+.console-metal { position:relative; flex:1 1 auto; min-height:116px; display:grid; grid-template-columns:66px 286px minmax(380px,1fr) 150px; align-items:center; justify-items:center; gap:10px; padding:6px 12px 4px; overflow:hidden; background:repeating-linear-gradient(90deg,transparent 0 29px,#20252214 29px 31px),repeating-linear-gradient(90deg,transparent 0 94px,#9c4e2c1b 94px 97px,transparent 98px 104px),linear-gradient(180deg,#c1beb3 0%,#9f9e96 15%,#b0a994 22%,#898f8d 62%,#8c9089 100%); box-shadow:inset 0 2px #f1eee288,inset 0 -3px #464b49a8; }
+.console-metal:before { content:''; position:absolute; inset:3px 0 auto; height:14px; opacity:.5; pointer-events:none; background:repeating-linear-gradient(90deg,transparent 0 46px,#523c30 47px 49px,transparent 50px 83px,#a55c37 84px 86px,transparent 87px 126px); filter:blur(.5px); }
+.console-emblem { z-index:1; display:flex; flex-direction:column; align-items:center; gap:3px; color:#322e23; }
+.console-emblem [data-icon] { width:38px; height:38px; border:3px double #625238; border-radius:50%; background:radial-gradient(circle at 35% 25%,#e0d4b0,#706448); box-shadow:0 1px 4px #2228,inset 0 0 0 2px #b6a77a; }
+.console-emblem [data-icon] > canvas { width:27px; height:27px; }
+.console-emblem small { font:8px/1.05 Georgia,serif; text-align:center; }
+.instruments, .console-switches, .console-alarms { position:relative; z-index:1; display:flex; align-items:center; justify-content:center; gap:9px; }
+.instrument { width:77px; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; text-align:center; }
+.instrument b { margin-top:2px; color:#252827; font:9px Tahoma,'Segoe UI',sans-serif; text-shadow:0 1px #e4e0d5; }
+.instrument output { top:24px; color:#f4e3ba; font:9px ui-monospace,Consolas,monospace; text-shadow:0 1px 2px #000; }
+.dial, .compass-dial, .digital-gauge { position:relative; width:62px; height:62px; margin:0 auto; overflow:hidden; border:3px ridge #a8a397; border-radius:50%; background:radial-gradient(circle at 45% 35%,#343a3b,#111718 70%); box-shadow:0 2px 4px #161919aa,inset 0 0 0 2px #3e4240; }
+.dial:before { content:''; position:absolute; inset:6px; border:1px solid #aeb0a4; border-radius:50%; background:repeating-conic-gradient(from -4deg,#d9d3bb 0 1deg,transparent 1.5deg 30deg); mask:radial-gradient(circle,transparent 55%,#000 57%); }
+.dial i { position:absolute; z-index:1; left:calc(50% - 1px); top:10px; bottom:12px; width:2px; height:auto; border-radius:2px; background:linear-gradient(#ef7860,#e7d4a0); box-shadow:0 0 2px #000; transform-origin:50% calc(100% - 2px); }
+.compass-dial { display:grid; place-items:center; color:#eadcb4; font:bold 10px Georgia,serif; background:radial-gradient(circle,#343b3c 0 45%,#15191a 47% 65%,#a8945f 67% 71%,#282d2c 73%); }
+.compass-dial span { position:absolute; top:5px; }
+.compass-dial i { width:2px; height:33px; background:linear-gradient(#e9c978 0 50%,#b95d4d 50%); clip-path:polygon(50% 0,100% 50%,50% 45%,0 50%); }
+.digital-gauge { display:grid; place-items:center; border-color:#827f72; background:radial-gradient(circle at 50% 40%,#343b3c,#121718 70%); }
+.digital-gauge strong { color:#d3d9b5; font:11px ui-monospace,Consolas,monospace; text-shadow:0 0 6px #c8db8e78; }
+.digital-gauge i { position:absolute; top:11px; right:14px; width:5px; height:5px; border-radius:50%; background:#96dc97; box-shadow:0 0 6px #a0ff9a; }
+.lever, .whistle { position:relative; min-width:49px; min-height:69px; padding:39px 4px 4px; border:1px solid #686d6b; border-radius:3px; background:linear-gradient(#d0d1cb,#858b88); box-shadow:0 2px 4px #1a1e1e88,inset 0 1px #fff8; color:#1c211f; font:8px/1.03 Tahoma,'Segoe UI',sans-serif; text-align:center; text-shadow:0 1px #fff8; }
+.lever:before { position:absolute; left:calc(50% - 7px); top:11px; width:14px; height:28px; margin:0; border:1px solid #666d6a; border-radius:8px; background:linear-gradient(90deg,#777c79,#ece8da 42%,#767a75 70%,#454c49); box-shadow:0 1px 2px #0009; content:''; }
+.lever:after { position:absolute; left:calc(50% - 7px); top:8px; width:14px; height:14px; border:1px solid #555c5a; border-radius:50%; background:radial-gradient(circle at 35% 25%,#fbfaf1,#9b9d96 58%,#525a58); content:''; }
+.lever[aria-pressed=true]:after { box-shadow:0 0 0 2px #62d67c,0 0 8px #48db71; }
+.lever[aria-pressed=true] { color:#17331f; }
+.console-alarms { gap:7px; }
+.whistle { min-width:58px; min-height:64px; padding:43px 3px 3px; border:2px solid #282c2d; border-radius:2px; background:repeating-linear-gradient(135deg,#edcc17 0 6px,#181b1a 6px 12px); font-weight:700; }
+.whistle:before { position:absolute; top:10px; left:calc(50% - 14px); width:28px; height:28px; border:2px solid #676d6a; border-radius:50%; background:radial-gradient(circle at 38% 30%,#f0eee3,#9a9c97 50%,#3b4140 76%); box-shadow:0 1px 2px #0009; content:''; }
+.whistle:after { position:absolute; top:18px; left:calc(50% - 2px); width:4px; height:12px; border-radius:3px; background:#6b6d68; transform:rotate(38deg); content:''; }
+.console-footer { flex:0 0 34px; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:2px 10px; border-top:1px solid #626865; background:linear-gradient(#777b78,#5f6563); box-shadow:inset 0 1px #d4d3c690; }
+.transport { min-height:27px; justify-content:flex-start; gap:9px; padding:0; background:transparent; }
+.transport-group { gap:4px; }
+.transport .button { min-height:24px; border:1px solid #666b68; border-radius:2px; color:#202522; background:linear-gradient(#d1cec0,#949991); font-size:10px; }
+.transport .pause { width:28px; }
+.transport .divider { height:17px; background:#343b39; }
+.speeds, .view-modes { gap:1px; padding:1px; border:1px solid #5f6663; border-radius:2px; background:#444b49; }
+.speed, .cutaway { min-height:20px; padding:0 5px; color:#eee9d9; font-size:9px; }
+.speed[aria-pressed=true], .cutaway[aria-pressed=true] { color:#18201f; background:linear-gradient(#e2d4a0,#b9a36a); }
+.console-sound { display:flex; align-items:center; gap:4px; min-height:25px; padding:0 8px; border:1px solid #575e5c; border-radius:2px; color:#202422; background:linear-gradient(#d4d0c2,#9b9f99); font:10px Tahoma,'Segoe UI',sans-serif; }
+.console-sound > canvas { width:15px; height:15px; }
+.console-sound[aria-pressed=true] { color:#122a19; box-shadow:0 0 0 1px #8ac78a; }
+#stage:fullscreen { width:100%; height:100%; }
+.viewer:fullscreen { width:100vw; height:100dvh; border:0; border-radius:0; }
+.viewer:fullscreen .stage { min-height:0; }
+@media (max-width:900px) {
+  .console-metal { grid-template-columns:48px 216px minmax(250px,1fr) 112px; gap:4px; padding-inline:5px; }
+  .instruments, .console-switches { gap:4px; }
+  .instrument { width:68px; }
+  .lever { min-width:43px; }
+}
+@media (max-width:650px) {
+  .caption-build { display:none; }
+  .menubar { padding-inline:2px; }
+  .menu-item, .menu-drop > summary { padding-inline:5px; font-size:10px; }
+  .menu-readout { display:none; }
+  .workspace { height:calc(100dvh - 52px); }
+  .stage { min-height:230px; }
+  .scene-top, .scene-bottom { left:6px; right:6px; }
+  .scene-top { top:6px; }
+  .telemetry { top:34px; left:6px; width:calc(100% - 12px); }
+  .metric { min-height:31px; gap:2px; padding:3px; }
+  .metric-icon { display:none; }
+  .metric-label { font-size:7px; }
+  .metric strong { font-size:9px; }
+  .metric-track { display:none; }
+  .evacuation { left:6px; bottom:42px; width:min(370px,calc(100% - 12px)); gap:4px; padding:3px; }
+  .evac-label { min-width:60px; }
+  .evac-label .metric-icon { display:none; }
+  .evac-counts { flex-direction:column; gap:1px; font-size:7px; }
+  .evac-counts strong { font-size:7px; }
+  #launch-boat { font-size:7px; }
+  .scene-hint { max-width:57vw; font-size:8px; }
+  .view-actions .view-button { width:21px; }
+  .console { flex-basis:145px; min-height:145px; }
+  .console-metal { display:flex; justify-content:flex-start; gap:8px; min-height:108px; padding:4px 5px; overflow-x:auto; }
+  .console-emblem, .instruments { display:none; }
+  .console-switches { flex:none; gap:5px; }
+  .lever { min-width:48px; min-height:69px; }
+  .console-alarms { flex:none; gap:5px; }
+  .whistle { min-width:52px; }
+  .console-footer { flex-basis:35px; padding-inline:4px; overflow-x:auto; }
+  .transport { flex:none; gap:3px; }
+  .transport-group { gap:2px; }
+  .speed, .cutaway { padding-inline:3px; font-size:8px; }
+  .console-sound { padding-inline:4px; }
+  .workbench { position:fixed; top:52px; right:auto; left:0; width:min(370px,92vw); max-height:calc(100dvh - 202px); }
+}
+
 /* Refonte tableau de bord : acier peint, laiton et lecture instrumentale. */
 :root { --aqua:#9de8e9; --orange:#f1bd76; --line:#3d5662; --panel:#111f28; }
 body { background:radial-gradient(ellipse at 48% -15%,#315363 0,#152630 45%,#08151e 100%); }
@@ -256,17 +412,26 @@ h1 { letter-spacing:.075em; text-shadow:0 1px 0 #0008; }
 </style>
 </head>
 <body>
-<header class="topbar">
-  <div class="brand">
-    <span class="brand-mark" data-icon="brand" aria-hidden="true"></span>
-    <div><h1>TITANIC <span class="title-secondary">ABYSSES</span></h1><p class="eyebrow">Édition expérimentale</p></div>
+<header class="classic-frame">
+  <div class="caption-bar">
+    <span class="caption-icon" data-icon="brand" aria-hidden="true"></span>
+    <strong>Titanic · Abysses</strong>
+    <span class="caption-separator">—</span>
+    <span id="ship-title" class="caption-ship">RMS Titanic</span>
+    <span class="caption-build">ÉDITION EXPÉRIMENTALE</span>
   </div>
-  <div class="header-actions">
-    <button id="settings" class="button" aria-controls="bench" aria-expanded="false">Outils et flotte</button>
-    <button id="help" class="button utility" title="Commandes" aria-label="Commandes" data-icon="help"></button>
-    <button id="sound" class="button utility" title="Activer le son" aria-label="Son" aria-pressed="false" data-icon="mute"></button>
-    <button id="reset" class="button reset"><span data-icon="reset" aria-hidden="true"></span><span>Recommencer</span></button>
-  </div>
+  <nav class="menubar" aria-label="Menu principal">
+    <div class="menu-items">
+      <details class="menu-drop"><summary>File</summary><div class="menu-popup"><button id="reset"><span data-icon="reset" aria-hidden="true"></span>Recommencer la simulation</button></div></details>
+      <button id="menu-controls" class="menu-item" data-open-panel="bridge">Controls</button>
+      <button id="settings" class="menu-item" aria-controls="bench" aria-expanded="false">Tools</button>
+      <button id="menu-npcs" class="menu-item" data-open-panel="bridge">NPCs</button>
+      <button id="menu-options" class="menu-item" data-open-panel="bridge">Options</button>
+      <button id="menu-shipbuilder" class="menu-item" data-open-panel="bridge">ShipBuilder</button>
+      <button id="help" class="menu-item" title="Commandes" aria-label="Help">Help</button>
+    </div>
+    <div class="menu-readout"><span class="fps-counter">FPS: <b id="fps">0.00</b> (<span id="frame-ms">0.00</span>)</span></div>
+  </nav>
 </header>
 <main class="workspace">
   <aside id="bench" hidden class="workbench" aria-label="Commandes de simulation">
@@ -308,7 +473,7 @@ h1 { letter-spacing:.075em; text-shadow:0 1px 0 #0008; }
         <label><input id="lights" type="checkbox" checked> Allumer les éclairages</label>
         <label><input id="auto-rescue" type="checkbox"> Descendre les canots pleins</label>
       </div>
-      <p class="bridge-power"><span id="power-label">Courant disponible</span><span id="heel-label">Gîte 0°</span><span id="engine-label">0 nd</span></p>
+      <p class="bridge-power"><span id="power-label">Courant disponible</span><span id="bridge-heel-label">Gîte 0°</span><span id="bridge-engine-label">0 nd</span></p>
     </div>
     <div class="side-pane log-pane" id="panel-log" hidden>
       <h3>Journal de bord</h3><ol id="ship-log"></ol>
@@ -318,8 +483,15 @@ h1 { letter-spacing:.075em; text-shadow:0 1px 0 #0008; }
     <div id="stage" class="stage">
       <canvas id="ocean" tabindex="0" aria-label="Vue interactive du navire. Utilise les flèches pour déplacer la cible et Entrée pour appliquer l’outil."></canvas>
       <div class="scene-top">
-        <div class="ship-tag"><div class="ship-meta">Atlantique Nord</div><div id="ship-title" class="ship-title">RMS Titanic</div></div>
+        <div class="ship-tag"><div class="ship-meta">ATLANTIQUE NORD · 1912</div></div>
         <div class="scene-state"><div id="ship-status" class="ship-status" role="status"><i></i><span id="state-label">À flot</span></div><span id="scene-weather">Mer calme · Jour</span></div>
+      </div>
+      <div class="telemetry" aria-label="État du navire">
+        <div class="metric"><span class="metric-icon" data-icon="water" aria-hidden="true"></span><div><span class="metric-label">Inondation</span><strong id="flood">0 <small>%</small></strong></div><span class="metric-track" aria-hidden="true"><i id="flood-bar"></i></span></div>
+        <div class="metric"><span class="metric-icon" data-icon="angle" aria-hidden="true"></span><div><span class="metric-label">Gîte</span><strong id="angle">0 <small>°</small></strong></div></div>
+        <div class="metric"><span class="metric-icon" data-icon="depth" aria-hidden="true"></span><div><span class="metric-label">Profondeur</span><strong id="depth">0 <small>m</small></strong></div></div>
+        <div class="metric"><span class="metric-icon" data-icon="clock" aria-hidden="true"></span><div><span class="metric-label">Temps</span><strong id="elapsed">00:00</strong></div></div>
+        <div class="metric strain-metric"><span class="metric-icon" data-icon="cut" aria-hidden="true"></span><div><span class="metric-label">Coque</span><strong id="hull-load">0 <small>%</small></strong></div><span class="metric-track" aria-hidden="true"><i id="load-bar"></i></span></div>
       </div>
       <div class="scene-bottom">
         <div id="hint" class="scene-hint"><span id="hint-icon" data-icon="hole" aria-hidden="true"></span><span id="tip">Clique sur la coque pour ouvrir une brèche.</span></div>
@@ -331,47 +503,52 @@ h1 { letter-spacing:.075em; text-shadow:0 1px 0 #0008; }
           <button id="expand" class="button view-button full-button" data-icon="expand" aria-label="Plein écran" title="Plein écran"></button>
         </div>
       </div>
+      <section id="evacuation" class="evacuation" aria-label="Évacuation">
+        <div class="evac-label"><span class="metric-icon" data-icon="boat" aria-hidden="true"></span><div><strong>Évacuation</strong><span id="evac-status" role="status">En attente</span></div></div>
+        <div class="evac-counts"><span><strong id="evac-safe">0/48</strong> en sécurité</span><span><strong id="evac-launched">0/8</strong> canots à l’eau</span></div>
+        <button id="launch-boat" class="button" disabled><span data-icon="boat" aria-hidden="true"></span>Descendre un canot</button>
+      </section>
     </div>
     <div id="compartment-panel" class="compartment-panel" hidden><div class="compartment-head"><strong>Compartiments étanches</strong><span>Avant du navire à droite</span></div><div id="compartment-strip" class="compartment-strip" aria-label="Compartiments"></div><output id="inspection" class="inspection">Choisis un compartiment pour voir son état.</output></div>
     <section class="console" aria-label="Pupitre de passerelle">
-      <div class="instruments">
-        <div class="instrument"><div class="dial"><i id="heel-needle"></i></div><b>Gîte</b><output id="dial-heel">0°</output></div>
-        <div class="instrument"><div class="dial"><i id="water-needle"></i></div><b>Eau à bord</b><output id="dial-water">0 %</output></div>
-      </div>
-      <div class="console-switches">
-        <button class="lever" data-link="doors" aria-pressed="true">Portes étanches</button>
-        <button class="lever" data-link="pumps" aria-pressed="false">Pompes</button>
-        <button class="lever" data-link="lights" aria-pressed="true">Éclairage</button>
-        <button class="lever" data-link="throttle" aria-pressed="false">Marche avant</button>
-      </div>
-      <button class="whistle" id="whistle" title="Faire sonner la sirène du navire">Sirène</button>
-    </section>
-    <div class="telemetry" aria-label="État du navire">
-      <div class="metric"><span class="metric-icon" data-icon="water" aria-hidden="true"></span><div><span class="metric-label">Inondation</span><strong id="flood">0 <small>%</small></strong></div><span class="metric-track" aria-hidden="true"><i id="flood-bar"></i></span></div>
-      <div class="metric"><span class="metric-icon" data-icon="angle" aria-hidden="true"></span><div><span class="metric-label">Inclinaison</span><strong id="angle">0 <small>°</small></strong></div></div>
-      <div class="metric"><span class="metric-icon" data-icon="depth" aria-hidden="true"></span><div><span class="metric-label">Profondeur</span><strong id="depth">0 <small>m</small></strong></div></div>
-      <div class="metric"><span class="metric-icon" data-icon="clock" aria-hidden="true"></span><div><span class="metric-label">Temps</span><strong id="elapsed">00:00</strong></div></div>
-      <div class="metric strain-metric"><span class="metric-icon" data-icon="cut" aria-hidden="true"></span><div><span class="metric-label">Contrainte de coque</span><strong id="hull-load">0 <small>%</small></strong></div><span class="metric-track" aria-hidden="true"><i id="load-bar"></i></span></div>
-    </div>
-    <section class="evacuation" aria-label="Évacuation">
-      <div class="evac-label"><span class="metric-icon" data-icon="boat" aria-hidden="true"></span><div><strong>Évacuation</strong><span id="evac-status" role="status">En attente</span></div></div>
-      <div class="evac-counts"><span><strong id="evac-safe">0/48</strong> en sécurité</span><span><strong id="evac-launched">0/8</strong> canots à l’eau</span></div>
-      <button id="launch-boat" class="button" disabled><span data-icon="boat" aria-hidden="true"></span>Descendre un canot</button>
-    </section>
-    <div class="transport" aria-label="Commandes de simulation">
-      <div class="transport-group">
-        <button id="pause" class="button pause" title="Pause (Espace)" aria-label="Mettre en pause" data-icon="pause"></button>
-        <button id="step" class="button view-button" title="Avancer d’une image" aria-label="Avancer d’une image" data-icon="step"></button>
-        <div class="divider"></div>
-        <div class="speeds" id="speeds" aria-label="Vitesse">
-          <button class="button speed" data-speed="0.5" aria-pressed="false">0,5×</button>
-          <button class="button speed" data-speed="1" aria-pressed="true">1×</button>
-          <button class="button speed" data-speed="2" aria-pressed="false">2×</button>
-          <button class="button speed" data-speed="4" aria-pressed="false">4×</button>
+      <div class="console-metal">
+        <div class="console-emblem"><span data-icon="brand" aria-hidden="true"></span><small>R.M.S.<br>1912</small></div>
+        <div class="instruments">
+          <div class="instrument compass-instrument"><div class="compass-dial"><span>N</span><i></i></div><b>Gyro Compass</b><output id="heel-label">Gîte 0°</output></div>
+          <div class="instrument"><div class="dial"><i id="heel-needle"></i></div><b>Engine Aft</b><output id="dial-heel">0°</output></div>
+          <div class="instrument"><div class="dial"><i id="water-needle"></i></div><b>Generator</b><output id="dial-water">0 %</output></div>
+          <div class="instrument speed-instrument"><div class="digital-gauge"><strong id="engine-label">0 nd</strong><i></i></div><b>Speed</b></div>
+        </div>
+        <div class="console-switches">
+          <button class="lever" data-link="doors" aria-pressed="true">Watertight<br>Doors</button>
+          <button class="lever" data-link="pumps" aria-pressed="false">Bilge<br>Pumps</button>
+          <button class="lever" data-link="lights" aria-pressed="true">Deck<br>Lights</button>
+          <button class="lever" data-link="throttle" aria-pressed="false">Engine<br>Aft</button>
+          <button class="lever" data-link="auto-rescue" aria-pressed="false">Auto<br>Boats</button>
+        </div>
+        <div class="console-alarms">
+          <button class="whistle" id="whistle" title="Faire sonner la sirène du navire">Bell</button>
+          <button class="whistle fog-horn" id="fog-horn" title="Faire retentir la corne de brume">Fog Horn</button>
         </div>
       </div>
-      <div class="view-modes" aria-label="Mode d’affichage"><button id="above" class="button cutaway" aria-pressed="false">Dessus</button><button id="exterior" class="button cutaway" aria-pressed="true"><span data-icon="ship" aria-hidden="true"></span><span>Extérieur</span></button><button id="cutaway" class="button cutaway" aria-pressed="false" title="Afficher les compartiments (C)"><span data-icon="cutaway" aria-hidden="true"></span><span>Vue en coupe</span></button></div>
-    </div>
+      <div class="console-footer">
+        <div class="transport" aria-label="Commandes de simulation">
+          <div class="transport-group">
+            <button id="pause" class="button pause" title="Pause (Espace)" aria-label="Mettre en pause" data-icon="pause"></button>
+            <button id="step" class="button view-button" title="Avancer d’une image" aria-label="Avancer d’une image" data-icon="step"></button>
+            <div class="divider"></div>
+            <div class="speeds" id="speeds" aria-label="Vitesse">
+              <button class="button speed" data-speed="0.5" aria-pressed="false">0,5×</button>
+              <button class="button speed" data-speed="1" aria-pressed="true">1×</button>
+              <button class="button speed" data-speed="2" aria-pressed="false">2×</button>
+              <button class="button speed" data-speed="4" aria-pressed="false">4×</button>
+            </div>
+          </div>
+          <div class="view-modes" aria-label="Mode d’affichage"><button id="above" class="button cutaway" aria-pressed="false">Dessus</button><button id="exterior" class="button cutaway" aria-pressed="true"><span data-icon="ship" aria-hidden="true"></span><span>Extérieur</span></button><button id="cutaway" class="button cutaway" aria-pressed="false" title="Afficher les compartiments (C)"><span data-icon="cutaway" aria-hidden="true"></span><span>Vue en coupe</span></button></div>
+        </div>
+        <button id="sound" class="console-sound" title="Activer le son" aria-label="Son" aria-pressed="false" data-icon="mute"><span>Sound</span></button>
+      </div>
+    </section>
   </section>
 </main>
 <dialog id="help-dialog">
@@ -464,6 +641,7 @@ let scale = 1, pixelRatio = 1, viewW = 1000, viewH = 570;
 const originY = () => viewH * .62;
 
 function resetSimulation() {
+  stopSinkingMusic();
   const {widths} = ships[shipId];
   TOTAL = widths.length;
   const totalWidth = widths.reduce((a, b) => a + b);
@@ -472,7 +650,7 @@ function resetSimulation() {
   sections = Array.from({length: TOTAL}, () => ({water: 0, hole: 0, breachY: 27, breachProfiles: [], stream: 0, pressure: 0, fire: 0, foam: 0, bulkheadDamage: 0}));
   spillways = Array.from({length: TOTAL}, () => 0);
   spillwaySills = Array.from({length: TOTAL}, () => wellBottom() - 3);
-  bodies = [{start: 0, end: TOTAL, x: 0, y: shipId === 'carpathia' ? -1 : INITIAL_Y, vy: 0, vx: 0, angle: 0, av: 0}];
+  bodies = [{start: 0, end: TOTAL, x: 0, y: shipId === 'carpathia' ? -1 : INITIAL_Y, vy: 0, vx: 0, angle: 0, av: 0, musicCuePlayed: false}];
   icebergs = [];
   waves = [];
   particles = [];
@@ -556,38 +734,39 @@ function openBreach(index, y, amount, x = centerOf(index), kind = 'tear') {
   const localX = clamp(x, boundary(index) + 5, boundary(index + 1) - 5);
   const existing = section.breachProfiles.find(profile => Math.abs(profile.x - localX) < 28 && Math.abs(profile.y - y) < 17);
   if (existing) {
-    existing.radius = clamp(existing.radius + amount * (kind === 'blast' ? 12 : 8), 3.5, kind === 'blast' ? 42 : 32);
+    existing.radius = clamp(existing.radius + amount * (kind === 'blast' ? 5.2 : 2.8), 2.6, kind === 'blast' ? 18 : 12);
     if (kind === 'blast' || (kind === 'tear' && existing.kind === 'puncture')) existing.kind = kind;
     existing.damage = clamp((existing.damage ?? 0) + amount * .42, 0, 1);
-    existing.rx = existing.radius * (existing.kind === 'puncture' ? 1.05 : 1.48);
-    existing.ry = existing.radius * (existing.kind === 'puncture' ? .9 : .58);
+    existing.rx = existing.radius * (existing.kind === 'puncture' ? 1.08 : existing.kind === 'blast' ? 1.56 : 1.30);
+    existing.ry = existing.radius * (existing.kind === 'puncture' ? .78 : existing.kind === 'blast' ? .72 : .43);
   } else if (section.breachProfiles.length < 6) {
     const radius = kind === 'puncture'
-      ? clamp(4 + amount * 7, 4, 12)
+      ? clamp(2.6 + amount * 2.8, 2.6, 6)
       : kind === 'blast'
-        ? clamp(13 + amount * 19, 13, 42)
-        : clamp(8 + amount * 14, 8, 32);
+        ? clamp(7 + amount * 10, 7, 18)
+        : clamp(3.8 + amount * 6.4, 4, 11);
     section.breachProfiles.push({
       x: localX, y, radius,
-      rx: radius * (kind === 'puncture' ? 1.05 : 1.48),
-      ry: radius * (kind === 'puncture' ? .9 : .58),
+      rx: radius * (kind === 'puncture' ? 1.08 : kind === 'blast' ? 1.56 : 1.30),
+      ry: radius * (kind === 'puncture' ? .78 : kind === 'blast' ? .72 : .43),
       angle: kind === 'puncture' ? 0 : (Math.random() - .5) * .42,
       seed: Math.random() * 1000, damage: clamp(amount, 0, 1), kind
     });
   } else {
     const largest = section.breachProfiles.reduce((a, b) => a.radius > b.radius ? a : b);
-    largest.radius = clamp(largest.radius + amount * 8, 3.5, 42);
-    largest.rx = largest.radius * (largest.kind === 'puncture' ? 1.05 : 1.48);
-    largest.ry = largest.radius * (largest.kind === 'puncture' ? .9 : .58);
+    largest.radius = clamp(largest.radius + amount * (kind === 'blast' ? 4.5 : 2.5), 2.6, 18);
+    largest.rx = largest.radius * (largest.kind === 'puncture' ? 1.08 : largest.kind === 'blast' ? 1.56 : 1.30);
+    largest.ry = largest.radius * (largest.kind === 'puncture' ? .78 : largest.kind === 'blast' ? .72 : .43);
   }
   section.hole = clamp(section.hole + amount, 0, 1);
 }
 
 function breachDimensions(profile) {
   const radius = profile.radius ?? 6;
+  const kind = profile.kind ?? 'tear';
   return {
-    rx: profile.rx ?? radius * (profile.kind === 'puncture' ? 1.05 : 1.48),
-    ry: profile.ry ?? radius * (profile.kind === 'puncture' ? .9 : .58)
+    rx: profile.rx ?? radius * (kind === 'puncture' ? 1.08 : kind === 'blast' ? 1.56 : 1.30),
+    ry: profile.ry ?? radius * (kind === 'puncture' ? .78 : kind === 'blast' ? .72 : .43)
   };
 }
 
@@ -721,9 +900,9 @@ function applyTool(point, isInitial, dt = 0) {
     section.hole = clamp(section.hole - (tool === 'repair' ? (isInitial ? .40 + .28 * strength : dt * (.44 + .7 * strength)) : tool === 'patch' ? .58 : tool === 'weld' ? (isInitial ? .23 : dt * .34) : tool === 'foam' ? .08 : 0), 0, 1);
     if (section.hole < .015) section.hole = 0;
     if (section.breachProfiles?.length) for (const profile of section.breachProfiles) {
-      profile.radius = clamp(profile.radius - (isInitial ? 4 + strength * 5 : dt * 8), 0, 42);
-      profile.rx = profile.radius * (profile.kind === 'puncture' ? 1.05 : 1.48);
-      profile.ry = profile.radius * (profile.kind === 'puncture' ? .9 : .58);
+      profile.radius = clamp(profile.radius - (isInitial ? 2 + strength * 2.4 : dt * 4.5), 0, 18);
+      profile.rx = profile.radius * (profile.kind === 'puncture' ? 1.08 : profile.kind === 'blast' ? 1.56 : 1.30);
+      profile.ry = profile.radius * (profile.kind === 'puncture' ? .78 : profile.kind === 'blast' ? .72 : .43);
     }
     if (section.hole < .015) section.hole = 0;
     if (isInitial) {
@@ -905,6 +1084,7 @@ function advance(dt) {
   if (overloaded) splitBody(overloaded);
   updateEvacuation(dt);
   advanceSystems(dt);
+  if (bodies.length && bodies.every(body => body.grounded)) stopSinkingMusic();
 
   for (const particle of particles) {
     particle.life -= dt;
@@ -960,7 +1140,9 @@ function updateHud() {
   $('angle').innerHTML = `${angle} <small>°</small>`;
   $('depth').innerHTML = `${depth.toLocaleString('fr-FR')} <small>m</small>`;
   $('elapsed').textContent = formatClock(simTime);
-  $('heel-label').textContent='Gîte '+Math.round((focus.roll??0)*180/Math.PI)+'°';
+  const heelLabel = 'Gîte '+Math.round((focus.roll??0)*180/Math.PI)+'°';
+  $('heel-label').textContent = heelLabel;
+  $('bridge-heel-label').textContent = heelLabel;
   const heel = Math.round((focus.roll || 0) * 180 / Math.PI);
   $('dial-heel').textContent = heel+'°';
   $('dial-water').textContent = flood+' %';
@@ -1058,6 +1240,11 @@ function navigateBody(body, loads, dt) {
   if (!body.sinking && water > .65 && fullySubmerged(body)) {
     body.sinking = true;
     body.landingX = clamp(body.x + (body.spread ?? 0) * 85, -2400, 2400);
+  }
+  if (!body.musicCuePlayed && (body.sinking || (water > .24 && (Math.abs(body.angle) > .18 || body.y > 20)))) {
+    body.musicCuePlayed = true;
+    startSinkingMusic();
+    logEvent('Le naufrage devient critique.');
   }
   const demand = clamp(peak / 13 + Math.max(0, Math.abs(body.angle) - .19) * .80, 0, 1.3);
   body.strain = lerp(body.strain ?? 0, demand, Math.min(1, dt * .29));
@@ -1500,7 +1687,9 @@ function advanceSystems(dt) {
 function updateSystemsHud() {
   const power = generatorOK ? 'Courant disponible' : 'Panne de courant';
   if ($('power-label').textContent !== power) $('power-label').textContent = power;
-  $('engine-label').textContent = `${Math.round(hullSummary().focus.vx * METERS * 1.94)} nd`;
+  const speedLabel = Math.round(hullSummary().focus.vx * METERS * 1.94) + ' nd';
+  $('engine-label').textContent = speedLabel;
+  $('bridge-engine-label').textContent = speedLabel;
   if (!cutaway) return;
   for (const [i, cell] of Array.from($('compartment-strip').children).entries()) {
     cell.style.setProperty('--fill', `${Math.round(sections[i].water * 100)}%`);
@@ -1562,6 +1751,18 @@ function seeded(seed) {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return seed / 4294967296;
   };
+}
+
+const sceneUnderlay = document.createElement('canvas');
+const sceneUnderlayCtx = sceneUnderlay.getContext('2d');
+function snapshotSceneUnderlay() {
+  if (sceneUnderlay.width !== canvas.width || sceneUnderlay.height !== canvas.height) {
+    sceneUnderlay.width = canvas.width;
+    sceneUnderlay.height = canvas.height;
+  }
+  sceneUnderlayCtx.setTransform(1, 0, 0, 1, 0, 0);
+  sceneUnderlayCtx.clearRect(0, 0, sceneUnderlay.width, sceneUnderlay.height);
+  sceneUnderlayCtx.drawImage(canvas, 0, 0);
 }
 
 const randomSky = seeded(1912);
@@ -2137,99 +2338,113 @@ function drawCompartments(body) {
 function drawBreach(i) {
   const section = sections[i];
   if (section.hole < .025) return;
-  const profiles = section.breachProfiles?.length ? section.breachProfiles : [{x:centerOf(i),y:section.breachY,radius:8+section.hole*14,seed:i*17,kind:'tear'}];
+  const profiles = section.breachProfiles?.length ? section.breachProfiles : [{x:centerOf(i),y:section.breachY,radius:3+section.hole*4,seed:i*17,kind:'tear'}];
   for (const profile of profiles) {
-    if (profile.radius < 2.5) continue;
+    if (profile.radius < 1.5) continue;
     const {rx, ry} = breachDimensions(profile);
     const puncture = profile.kind === 'puncture';
-    const jaggedness = puncture ? .045 : profile.kind === 'blast' ? .19 : .115;
-    const count = puncture ? 22 : 26;
+    const jaggedness = puncture ? .055 : profile.kind === 'blast' ? .22 : .14;
+    const count = puncture ? 16 : profile.kind === 'blast' ? 12 : 10;
     const points = [];
     for (let n = 0; n < count; n++) {
       const angle = n * Math.PI * 2 / count;
-      const edge = 1 + jaggedness * (Math.sin(n * 7.31 + profile.seed) * .64 + Math.sin(n * 2.19 + profile.seed * .8) * .36);
+      const edge = 1 + jaggedness * (Math.sin(n * 2.73 + profile.seed) * .68 + Math.sin(n * 5.17 + profile.seed * .8) * .32);
       points.push([Math.cos(angle) * rx * edge, Math.sin(angle) * ry * edge]);
     }
     ctx.save();
     ctx.translate(profile.x, profile.y);
     ctx.rotate(profile.angle ?? 0);
-    const halo = ctx.createRadialGradient(0, 0, Math.min(rx, ry) * .22, 0, 0, Math.max(rx, ry) * 1.7);
-    halo.addColorStop(0, '#050a0ed1');
-    halo.addColorStop(.42, '#101a1d9c');
-    halo.addColorStop(1, '#121a1800');
-    ctx.beginPath();
-    ctx.ellipse(0, 0, rx * 1.42, ry * 2.05, 0, 0, Math.PI * 2);
-    ctx.fillStyle = halo;
-    ctx.fill();
 
+    // Close contact shadow, followed by a narrow exposed-metal edge.
     ctx.beginPath();
-    ctx.moveTo(points[0][0] * 1.18, points[0][1] * 1.18);
-    for (const point of points.slice(1)) ctx.lineTo(point[0] * 1.18, point[1] * 1.18);
+    ctx.moveTo(points[0][0] * 1.24, points[0][1] * 1.24);
+    for (const [px, py] of points.slice(1)) ctx.lineTo(px * 1.24, py * 1.24);
+    ctx.closePath();
+    ctx.fillStyle = '#0206089e';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(points[0][0] * 1.06, points[0][1] * 1.06);
+    for (const [px, py] of points.slice(1)) ctx.lineTo(px * 1.06, py * 1.06);
     ctx.closePath();
     const rim = ctx.createLinearGradient(-rx, -ry, rx, ry);
-    rim.addColorStop(0, '#c99a6b');
-    rim.addColorStop(.25, '#715440');
-    rim.addColorStop(.58, '#3c3830');
-    rim.addColorStop(1, '#9d6d4e');
+    rim.addColorStop(0, '#8e8d80');
+    rim.addColorStop(.26, '#414746');
+    rim.addColorStop(.67, '#252d30');
+    rim.addColorStop(1, '#726e5e');
     ctx.fillStyle = rim;
     ctx.fill();
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = puncture ? 1.05 : 1.6;
-    ctx.strokeStyle = '#d0a276';
+    ctx.lineJoin = 'bevel';
+    ctx.lineWidth = puncture ? .7 : 1;
+    ctx.strokeStyle = '#9b9279';
     ctx.stroke();
 
     const inner = points.map(([px, py], n) => {
-      const scale = puncture ? .72 + .025 * Math.sin(n * 2 + profile.seed) : .59 + .075 * Math.sin(n * 2.7 + profile.seed);
-      return [px * scale, py * scale];
+      const scale = puncture ? .78 + .018 * Math.sin(n * 2 + profile.seed) : .78 + .045 * Math.sin(n * 2.7 + profile.seed);
+      return [px * scale + rx * .025, py * scale + ry * .04];
     });
     ctx.beginPath();
     ctx.moveTo(inner[0][0], inner[0][1]);
     for (const point of inner.slice(1)) ctx.lineTo(point[0], point[1]);
     ctx.closePath();
-    const voidFill = ctx.createRadialGradient(-rx * .12, -ry * .18, 1, 0, 0, Math.max(rx, ry));
-    voidFill.addColorStop(0, '#010407');
-    voidFill.addColorStop(.72, '#071118');
-    voidFill.addColorStop(1, '#101b20');
-    ctx.fillStyle = voidFill;
-    ctx.fill();
-    ctx.strokeStyle = '#111d21';
-    ctx.lineWidth = .9;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(inner[0][0], inner[0][1]);
+    for (const point of inner.slice(1)) ctx.lineTo(point[0], point[1]);
+    ctx.closePath();
+    ctx.clip();
+    if (!cutaway && sceneUnderlay.width === canvas.width && sceneUnderlay.height === canvas.height) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(sceneUnderlay, 0, 0);
+    } else {
+      const voidFill = ctx.createLinearGradient(0, -ry, 0, ry);
+      voidFill.addColorStop(0, '#030708');
+      voidFill.addColorStop(.55, '#080d0f');
+      voidFill.addColorStop(1, sections[i].water > .03 ? '#173640' : '#151a19');
+      ctx.fillStyle = voidFill;
+      ctx.fillRect(-rx, -ry, rx * 2, ry * 2);
+    }
+    ctx.restore();
+    ctx.beginPath();
+    ctx.moveTo(inner[0][0], inner[0][1]);
+    for (const point of inner.slice(1)) ctx.lineTo(point[0], point[1]);
+    ctx.closePath();
+    ctx.strokeStyle = '#101719';
+    ctx.lineWidth = .65;
     ctx.stroke();
 
     if (!puncture) {
+      // One curled plate lip gives the tear depth without a glowing ring.
       ctx.beginPath();
-      ctx.moveTo(-rx * .48, -ry * .28);
-      ctx.quadraticCurveTo(-rx * .9, -ry * .86, -rx * 1.13, -ry * .32);
-      ctx.quadraticCurveTo(-rx * 1.03, ry * .04, -rx * .55, ry * .14);
-      ctx.quadraticCurveTo(-rx * .28, ry * .22, -rx * .4, ry * .01);
+      ctx.moveTo(-rx * .66, -ry * .23);
+      ctx.quadraticCurveTo(-rx * .91, -ry * .65, -rx * 1.02, -ry * .17);
+      ctx.lineTo(-rx * .72, ry * .16);
+      ctx.quadraticCurveTo(-rx * .48, ry * .09, -rx * .46, -ry * .02);
       ctx.closePath();
-      ctx.fillStyle = profile.kind === 'blast' ? '#52534c' : '#625644';
+      const flap = ctx.createLinearGradient(-rx, -ry, -rx * .35, ry * .2);
+      flap.addColorStop(0, '#777467');
+      flap.addColorStop(.5, '#464a47');
+      flap.addColorStop(1, '#252b2b');
+      ctx.fillStyle = flap;
       ctx.fill();
-      ctx.strokeStyle = '#c29b70';
-      ctx.lineWidth = .9;
+      ctx.strokeStyle = '#9b8d72';
+      ctx.lineWidth = .65;
       ctx.stroke();
       ctx.beginPath();
-      ctx.moveTo(rx * .24, ry * .43);
-      ctx.quadraticCurveTo(rx * .7, ry * .86, rx * .99, ry * .35);
-      ctx.strokeStyle = '#d0a778';
-      ctx.lineWidth = 1.05;
+      ctx.moveTo(rx * .37, ry * .47);
+      ctx.quadraticCurveTo(rx * .63, ry * .65, rx * .9, ry * .27);
+      ctx.strokeStyle = '#857e69';
+      ctx.lineWidth = .7;
       ctx.stroke();
     }
 
-    for (let n = 1; n < points.length; n += puncture ? 5 : 3) {
-      const outer = points[n], inside = inner[n];
-      line(outer[0] * 1.1, outer[1] * 1.1, inside[0], inside[1],
-        n % 2 ? '#b1865e' : '#36352f', puncture ? .55 : .8);
-    }
     if (profile.kind === 'blast') {
-      for (let crack = 0; crack < 7; crack++) {
-        const angle = crack * Math.PI * 2 / 7 + profile.seed * .003;
-        const reach = 1.38 + .18 * Math.sin(crack * 8 + profile.seed);
+      for (const crack of [-1, 1]) {
         ctx.beginPath();
-        ctx.moveTo(Math.cos(angle) * rx * .8, Math.sin(angle) * ry * .8);
-        ctx.lineTo(Math.cos(angle + .08) * rx * reach, Math.sin(angle + .08) * ry * reach);
-        ctx.strokeStyle = '#b385606e';
-        ctx.lineWidth = .75;
+        ctx.moveTo(crack * rx * .72, -ry * .18);
+        ctx.lineTo(crack * rx * 1.18, -ry * .52);
+        ctx.lineTo(crack * rx * 1.31, -ry * .41);
+        ctx.strokeStyle = '#343a38b8';
+        ctx.lineWidth = .8;
         ctx.stroke();
       }
     }
@@ -2251,8 +2466,8 @@ function drawBreachFlow(body, index, opening) {
     const landing = Math.min(wellBottom() - 1, Math.max(opening.y + 3, level));
     const travel = landing - opening.y;
     const side = section.side < 0 ? -1 : 1;
-    const reach = 3 + force * 7;
-    const width = .55 + force * 1.15;
+    const reach = 2 + force * 5;
+    const width = .28 + force * .62;
     ctx.save();
     ctx.beginPath();
     ctx.rect(boundary(index), wellTop, boundary(index + 1) - boundary(index), wellHeight() + 1);
@@ -2266,16 +2481,16 @@ function drawBreachFlow(body, index, opening) {
     ctx.quadraticCurveTo(opening.x - side * reach * .1, opening.y + travel * .38,
       opening.x + width, opening.y);
     ctx.closePath();
-    ctx.fillStyle = 'rgba(77, 183, 207,' + (.24 + force * .3) + ')';
+    ctx.fillStyle = 'rgba(77, 183, 207,' + (.14 + force * .22) + ')';
     ctx.fill();
     ctx.beginPath();
     ctx.moveTo(opening.x, opening.y + 1);
     ctx.quadraticCurveTo(opening.x + side * reach * .42, opening.y + travel * .53,
       opening.x + side * reach * .38, landing - .5);
     ctx.strokeStyle = '#d5fff0b5';
-    ctx.lineWidth = .55 + force * .8;
+    ctx.lineWidth = .35 + force * .5;
     ctx.stroke();
-    ellipse(opening.x + side * reach * .55, landing, 1.5 + force * 2.8, .7 + force, '#d0fff1a0');
+    ellipse(opening.x + side * reach * .55, landing, .8 + force * 1.4, .45 + force * .5, '#d0fff17e');
     ctx.restore();
   }
   if (section.pressure > 0 && opening.y > localSurface) {
@@ -2365,7 +2580,7 @@ function drawBody(body) {
   for (let i = body.start; i < body.end; i++) {
     const section=sections[i];
     if(section.hole<.025)continue;
-    const openings=section.breachProfiles?.length?section.breachProfiles:[{x:centerOf(i),y:section.breachY,radius:8+section.hole*14,seed:i*17,kind:'tear'}];
+    const openings=section.breachProfiles?.length?section.breachProfiles:[{x:centerOf(i),y:section.breachY,radius:3+section.hole*4,seed:i*17,kind:'tear'}];
     for(const opening of openings)drawBreachFlow(body,i,opening);
   }
   for(let i=body.start;i<body.end;i++)if(sections[i].fire>.04){
@@ -2474,6 +2689,7 @@ function drawFrame(realDt) {
   }
   for (const body of bodies) { drawReflection(body, water); drawWake(body, water); }
   for (const ice of icebergs) drawIceberg(ice);
+  if (sections.some(section => section.hole > .025)) snapshotSceneUnderlay();
   for (const body of bodies) drawBody(body);
   drawEvacuation();
   ctx.save();
@@ -3175,13 +3391,23 @@ function drawIcon(container, name = container.dataset.icon) {
 
 let audio = null;
 let ambient = null;
-let soundOn = false;
+let masterAudio = null;
+let musicBus = null;
+let soundOn = true;
+let sinkingMusicActive = false;
+let sinkingPhraseTimer = 0;
 
 function initAudio() {
   const AudioEngine = window.AudioContext || window.webkitAudioContext;
   if (!AudioEngine) return false;
   if (audio) return true;
   audio = new AudioEngine();
+  masterAudio = audio.createGain();
+  masterAudio.gain.value = soundOn ? 1 : 0;
+  masterAudio.connect(audio.destination);
+  musicBus = audio.createGain();
+  musicBus.gain.value = 0;
+  musicBus.connect(masterAudio);
   const buffer = audio.createBuffer(1, audio.sampleRate * 3, audio.sampleRate);
   const samples = buffer.getChannelData(0);
   let previous = 0;
@@ -3192,15 +3418,30 @@ function initAudio() {
   const source = audio.createBufferSource();
   const filter = audio.createBiquadFilter();
   ambient = audio.createGain();
-  ambient.gain.value = 0;
+  ambient.gain.value = soundOn ? .018 : 0;
   filter.type = 'lowpass';
-  filter.frequency.value = 710;
+  filter.frequency.value = 540;
   source.buffer = buffer;
   source.loop = true;
-  source.connect(filter).connect(ambient).connect(audio.destination);
+  source.connect(filter).connect(ambient).connect(masterAudio);
   source.start();
   return true;
 }
+
+function updateSoundButton() {
+  const button = $('sound');
+  button.title = soundOn ? 'Couper le son' : 'Activer le son';
+  button.setAttribute('aria-pressed', String(soundOn));
+  drawIcon(button, soundOn ? 'sound' : 'mute');
+}
+
+function unlockAudio() {
+  if (!initAudio()) return;
+  if (audio.state === 'suspended') audio.resume().catch(() => {});
+}
+
+document.addEventListener('pointerdown', unlockAudio, {once:true, capture:true});
+document.addEventListener('keydown', unlockAudio, {once:true, capture:true});
 
 function playEffect(action) {
   if (!soundOn || !audio) return;
@@ -3214,9 +3455,86 @@ function playEffect(action) {
   gain.gain.setValueAtTime(.001, now);
   gain.gain.linearRampToValueAtTime(action === 'cut' ? .12 : .05, now + .021);
   gain.gain.exponentialRampToValueAtTime(.001, now + duration);
-  oscillator.connect(gain).connect(audio.destination);
+  oscillator.connect(gain).connect(masterAudio);
   oscillator.start(now);
   oscillator.stop(now + duration + .02);
+}
+
+function musicNote(midi, start, duration, level) {
+  const frequency = 440 * Math.pow(2, (midi - 69) / 12);
+  const tone = audio.createOscillator(), overtone = audio.createOscillator();
+  const toneGain = audio.createGain(), overtoneGain = audio.createGain();
+  const filter = audio.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(1650, start);
+  tone.type = 'sine';
+  overtone.type = 'triangle';
+  tone.frequency.setValueAtTime(frequency, start);
+  overtone.frequency.setValueAtTime(frequency * 2.01, start);
+  toneGain.gain.setValueAtTime(.0001, start);
+  toneGain.gain.linearRampToValueAtTime(level, start + .055);
+  toneGain.gain.exponentialRampToValueAtTime(Math.max(.0001, level * .26), start + .36);
+  toneGain.gain.exponentialRampToValueAtTime(.0001, start + duration);
+  overtoneGain.gain.setValueAtTime(.0001, start);
+  overtoneGain.gain.linearRampToValueAtTime(level * .13, start + .04);
+  overtoneGain.gain.exponentialRampToValueAtTime(.0001, start + Math.min(duration, .52));
+  tone.connect(filter).connect(toneGain).connect(musicBus);
+  overtone.connect(overtoneGain).connect(musicBus);
+  tone.start(start); overtone.start(start);
+  tone.stop(start + duration + .03); overtone.stop(start + Math.min(duration, .55) + .03);
+}
+
+function musicChord(midiNotes, start, duration) {
+  for (const midi of midiNotes) {
+    const tone = audio.createOscillator(), filter = audio.createBiquadFilter(), volume = audio.createGain();
+    tone.type = 'sawtooth';
+    tone.frequency.setValueAtTime(440 * Math.pow(2, (midi - 69) / 12), start);
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(330, start);
+    volume.gain.setValueAtTime(.0001, start);
+    volume.gain.linearRampToValueAtTime(.006, start + .85);
+    volume.gain.setValueAtTime(.006, start + Math.max(.9, duration - .8));
+    volume.gain.exponentialRampToValueAtTime(.0001, start + duration);
+    tone.connect(filter).connect(volume).connect(musicBus);
+    tone.start(start);
+    tone.stop(start + duration + .03);
+  }
+}
+
+function scheduleSinkingPhrase() {
+  if (!sinkingMusicActive || !audio || !musicBus) return;
+  const start = audio.currentTime + .12;
+  const phrase = [
+    [57,0,1.42],[60,1.55,1.25],[62,3.02,1.35],[65,4.58,1.62],
+    [64,6.42,1.38],[62,8.0,1.55],[60,9.78,1.35],[55,11.38,1.55],[57,13.18,1.62]
+  ];
+  for (const [note, offset, duration] of phrase) musicNote(note, start + offset, duration, .065);
+  const chords = [[50,57,62],[46,53,58],[48,55,60],[45,52,57]];
+  chords.forEach((chord, index) => musicChord(chord, start + index * 3.75, 4.1));
+  sinkingPhraseTimer = window.setTimeout(scheduleSinkingPhrase, 15000);
+}
+
+function startSinkingMusic() {
+  if (sinkingMusicActive || !initAudio()) return;
+  sinkingMusicActive = true;
+  if (audio.state === 'suspended') audio.resume().catch(() => {});
+  const now = audio.currentTime;
+  musicBus.gain.cancelScheduledValues(now);
+  musicBus.gain.setValueAtTime(musicBus.gain.value, now);
+  musicBus.gain.linearRampToValueAtTime(soundOn ? .42 : 0, now + 5.2);
+  scheduleSinkingPhrase();
+}
+
+function stopSinkingMusic() {
+  if (!sinkingMusicActive) return;
+  sinkingMusicActive = false;
+  window.clearTimeout(sinkingPhraseTimer);
+  if (musicBus && audio) {
+    const now = audio.currentTime;
+    musicBus.gain.cancelScheduledValues(now);
+    musicBus.gain.setValueAtTime(musicBus.gain.value, now);
+    musicBus.gain.linearRampToValueAtTime(0, now + 7);
+  }
 }
 
 function selectTool(index) {
@@ -3294,8 +3612,9 @@ renderToolList();
 for (const filter of document.querySelectorAll('[data-tool-filter]')) filter.addEventListener('click', () => renderToolList(filter.dataset.toolFilter));
 
 for (const icon of document.querySelectorAll('[data-icon]')) drawIcon(icon);
+updateSoundButton();
 $('reset').setAttribute('aria-label', 'Recommencer');
-$('reset').addEventListener('click', () => { resetSimulation(); setPaused(false); });
+$('reset').addEventListener('click', () => { resetSimulation(); setPaused(false); $('reset').closest('details').open = false; });
 installFleet();
 bindSystems();
 $('launch-boat').addEventListener('click', launchReadyBoat);
@@ -3309,7 +3628,7 @@ $('zoom-out').addEventListener('click', () => setZoom(zoom - .25));
 $('expand').addEventListener('click', async () => {
   try {
     if (document.fullscreenElement) await document.exitFullscreen();
-    else await $('stage').requestFullscreen();
+    else await $('stage').closest('.viewer').requestFullscreen();
   } catch {
     $('expand').disabled = true;
     $('expand').title = 'Plein écran indisponible dans cette fenêtre';
@@ -3321,14 +3640,25 @@ document.addEventListener('fullscreenchange', () => {
   $('expand').setAttribute('aria-label', label);
 });
 $('help').addEventListener('click', () => $('help-dialog').showModal());
+for (const button of document.querySelectorAll('[data-open-panel]')) {
+  button.addEventListener('click', () => {
+    toggleWorkbench(true);
+    showPanel(button.dataset.openPanel);
+    if (button.id === 'menu-npcs') $('auto-rescue').focus();
+    else if (button.id === 'menu-shipbuilder') $('fleet').focus();
+    else if (button.id === 'menu-options') $('lighting').focus();
+    else $('throttle').focus();
+  });
+}
 $('sound').addEventListener('click', async () => {
   if (!initAudio()) return;
   if (audio.state === 'suspended') await audio.resume();
   soundOn = !soundOn;
-  ambient.gain.setTargetAtTime(soundOn ? .12 : 0, audio.currentTime, .09);
-  $('sound').title = soundOn ? 'Couper le son' : 'Activer le son';
-  $('sound').setAttribute('aria-pressed', String(soundOn));
-  drawIcon($('sound'), soundOn ? 'sound' : 'mute');
+  const now = audio.currentTime;
+  masterAudio.gain.setTargetAtTime(soundOn ? 1 : 0, now, .08);
+  ambient.gain.setTargetAtTime(soundOn ? .018 : 0, now, .1);
+  if (sinkingMusicActive) musicBus.gain.setTargetAtTime(soundOn ? .42 : 0, now, 1.4);
+  updateSoundButton();
 });
 $('strength').addEventListener('input', event => {
   strength = event.target.valueAsNumber / 100;
@@ -3407,9 +3737,19 @@ setZoom(1);
 resize();
 
 let previousFrame = performance.now();
+let fpsWindowStart = previousFrame;
+let fpsFrames = 0;
 function animate(timestamp) {
   const realDt = clamp((timestamp - previousFrame) / 1000, 0, .05);
   previousFrame = timestamp;
+  fpsFrames++;
+  if (timestamp - fpsWindowStart >= 500) {
+    const frameMs = (timestamp - fpsWindowStart) / fpsFrames;
+    $('fps').textContent = (1000 / frameMs).toFixed(2);
+    $('frame-ms').textContent = frameMs.toFixed(2);
+    fpsWindowStart = timestamp;
+    fpsFrames = 0;
+  }
   if (!paused && realDt > 0) {
     const amount = realDt * speed;
     const steps = Math.ceil(amount / .017);
@@ -3444,15 +3784,32 @@ $('whistle').addEventListener('click',async()=>{
   if(!initAudio())return;
   await audio.resume();
   const now=audio.currentTime;
-  for(const frequency of [130,165,196]){
+  for(const [frequency,peak,decay] of [[196,.045,2.1],[523,.032,1.7],[784,.018,1.2],[1320,.008,.85]]){
     const tone=audio.createOscillator(), volume=audio.createGain();
-    tone.type='triangle';tone.frequency.value=frequency;
+    tone.type='sine';tone.frequency.value=frequency;tone.detune.value=(Math.random()-.5)*5;
     volume.gain.setValueAtTime(.001,now);
-    volume.gain.exponentialRampToValueAtTime(.055,now+.12);
-    volume.gain.exponentialRampToValueAtTime(.001,now+1.22);
-    tone.connect(volume).connect(audio.destination);tone.start();tone.stop(now+1.23);
+    volume.gain.exponentialRampToValueAtTime(peak,now+.012);
+    volume.gain.exponentialRampToValueAtTime(.0001,now+decay);
+    tone.connect(volume).connect(masterAudio);tone.start(now);tone.stop(now+decay+.02);
   }
-  logEvent('Coup de sirène.');
+  logEvent('Coup de cloche.');
+});
+$('fog-horn').addEventListener('click',async()=>{
+  if(!initAudio())return;
+  await audio.resume();
+  const now=audio.currentTime;
+  for(const [frequency,offset] of [[92,0],[116,.035]]){
+    const tone=audio.createOscillator(),filter=audio.createBiquadFilter(),volume=audio.createGain();
+    tone.type='sawtooth';tone.frequency.setValueAtTime(frequency,now+offset);
+    filter.type='lowpass';filter.frequency.value=310;
+    volume.gain.setValueAtTime(.0001,now+offset);
+    volume.gain.linearRampToValueAtTime(.035,now+offset+.24);
+    volume.gain.setValueAtTime(.035,now+offset+1.55);
+    volume.gain.exponentialRampToValueAtTime(.0001,now+offset+2.35);
+    tone.connect(filter).connect(volume).connect(masterAudio);
+    tone.start(now+offset);tone.stop(now+offset+2.38);
+  }
+  logEvent('Corne de brume.');
 });
 
 </script>

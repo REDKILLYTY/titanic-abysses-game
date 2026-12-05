@@ -137,7 +137,9 @@ function advanceSystems(dt) {
 function updateSystemsHud() {
   const power = generatorOK ? 'Courant disponible' : 'Panne de courant';
   if ($('power-label').textContent !== power) $('power-label').textContent = power;
-  $('engine-label').textContent = `${Math.round(hullSummary().focus.vx * METERS * 1.94)} nd`;
+  const speedLabel = Math.round(hullSummary().focus.vx * METERS * 1.94) + ' nd';
+  $('engine-label').textContent = speedLabel;
+  $('bridge-engine-label').textContent = speedLabel;
   if (!cutaway) return;
   for (const [i, cell] of Array.from($('compartment-strip').children).entries()) {
     cell.style.setProperty('--fill', `${Math.round(sections[i].water * 100)}%`);
