@@ -15,6 +15,7 @@ Le jeu ne nécessite aucun compte, serveur ou fichier externe pour fonctionner. 
 
 - 8 navires : Titanic, Britannic, Olympic, Carpathia, Lusitania, Mauretania, Normandie et Queen Mary.
 - Carpathia affiché directement depuis le modèle fourni : ses détails, ses bossoirs et ses neuf canots visibles sont conservés. Les canots peuvent encore être abaissés pendant l’évacuation.
+- Quand un canot du Carpathia est abaissé, son emplacement est reconstruit à partir des pixels voisins du modèle pour éviter le cache rectangulaire blanc.
 - 34 outils regroupés par coque, mer, eau, réparation, systèmes et sauvetage.
 - Vues extérieure, coupe et dessus.
 - Inondation par compartiment avec volume conservé, surface d’eau libre qui suit le tangage, débordement au-dessus des cloisons et passage par les portes ou les cloisons endommagées.
