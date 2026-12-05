@@ -5,8 +5,8 @@ Un bac à sable naval en 2D, jouable directement dans le navigateur. Choisis un 
 ## Jouer
 
 - Site : ouvrir `index.html` après publication GitHub Pages.
-- Jeu : ouvrir `game/index.html`.
-- Version hors ligne : `downloads/Titanic-Abysses-Experimental.html`.
+- Jeu : ouvrir `game/carpathia-v2/`.
+- Version hors ligne : `downloads/Titanic-Abysses-Carpathia-v2.html`.
 
 Le jeu ne nécessite aucun compte, serveur ou fichier externe pour fonctionner. La publication est faite avec GitHub Actions et le contenu du dépôt est envoyé comme site statique.
 
