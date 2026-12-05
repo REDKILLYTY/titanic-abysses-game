@@ -8,8 +8,8 @@ function updateCompartment(body, index, dt) {
   const internalSurface = worldPoint(body, x, waterLevels(body, index).center).y;
   const internalHead = section.water > .001 ? Math.max(0, breach.y - internalSurface) : 0;
   section.pressure = externalHead - internalHead;
-  const openingArea = (section.breachProfiles ?? []).reduce((sum, profile) => sum + Math.PI * profile.radius * profile.radius, 0);
-  const aperture = clamp(Math.max(section.hole, openingArea / 360), 0, 1.15) * (1 - .86 * (section.foam ?? 0));
+  const openingArea = (section.breachProfiles ?? []).reduce((sum, profile) => sum + breachArea(profile), 0);
+  const aperture = clamp(Math.max(section.hole * .72, openingArea / 950), 0, 1.15) * (1 - .86 * (section.foam ?? 0));
   const rate = aperture * Math.sign(section.pressure) * Math.min(.024, Math.sqrt(Math.abs(section.pressure)) * .0016);
   section.stream = Math.abs(rate) > .0001 ? Math.sign(rate) * clamp(Math.abs(rate) * 85, .12, 1) : 0;
   section.water += rate * dt / capacity(index);

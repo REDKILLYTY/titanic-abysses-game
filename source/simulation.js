@@ -62,7 +62,7 @@ const tools = [
   ['siren', 'Sirène', 'Signal sonore', 'Fais retentir la sirène pour prévenir l’équipage.', 'wave', 'Sauvetage']
 ];
 
-let sections, bodies, icebergs, waves, particles, spillways, simTime, sceneShake, scenarioArmed;
+let sections, bodies, icebergs, waves, particles, spillways, spillwaySills, simTime, sceneShake, scenarioArmed;
 let cameraY = 0;
 let zoom = 1;
 let speed = 1;
@@ -86,6 +86,7 @@ function resetSimulation() {
   joints[TOTAL] = HALF;
   sections = Array.from({length: TOTAL}, () => ({water: 0, hole: 0, breachY: 27, breachProfiles: [], stream: 0, pressure: 0, fire: 0, foam: 0, bulkheadDamage: 0}));
   spillways = Array.from({length: TOTAL}, () => 0);
+  spillwaySills = Array.from({length: TOTAL}, () => wellBottom() - 3);
   bodies = [{start: 0, end: TOTAL, x: 0, y: shipId === 'carpathia' ? -1 : INITIAL_Y, vy: 0, vx: 0, angle: 0, av: 0}];
   icebergs = [];
   waves = [];
@@ -170,15 +171,44 @@ function openBreach(index, y, amount, x = centerOf(index), kind = 'tear') {
   const localX = clamp(x, boundary(index) + 5, boundary(index + 1) - 5);
   const existing = section.breachProfiles.find(profile => Math.abs(profile.x - localX) < 28 && Math.abs(profile.y - y) < 17);
   if (existing) {
-    existing.radius = clamp(existing.radius + amount * 7, 3.5, 28);
-    existing.kind = kind === 'blast' ? kind : existing.kind;
+    existing.radius = clamp(existing.radius + amount * (kind === 'blast' ? 12 : 8), 3.5, kind === 'blast' ? 42 : 32);
+    if (kind === 'blast' || (kind === 'tear' && existing.kind === 'puncture')) existing.kind = kind;
+    existing.damage = clamp((existing.damage ?? 0) + amount * .42, 0, 1);
+    existing.rx = existing.radius * (existing.kind === 'puncture' ? 1.05 : 1.48);
+    existing.ry = existing.radius * (existing.kind === 'puncture' ? .9 : .58);
   } else if (section.breachProfiles.length < 6) {
-    section.breachProfiles.push({x: localX, y, radius: clamp(3.5 + amount * 13, 3.5, 23), seed: Math.random() * 1000, kind});
+    const radius = kind === 'puncture'
+      ? clamp(4 + amount * 7, 4, 12)
+      : kind === 'blast'
+        ? clamp(13 + amount * 19, 13, 42)
+        : clamp(8 + amount * 14, 8, 32);
+    section.breachProfiles.push({
+      x: localX, y, radius,
+      rx: radius * (kind === 'puncture' ? 1.05 : 1.48),
+      ry: radius * (kind === 'puncture' ? .9 : .58),
+      angle: kind === 'puncture' ? 0 : (Math.random() - .5) * .42,
+      seed: Math.random() * 1000, damage: clamp(amount, 0, 1), kind
+    });
   } else {
     const largest = section.breachProfiles.reduce((a, b) => a.radius > b.radius ? a : b);
-    largest.radius = clamp(largest.radius + amount * 5, 3.5, 30);
+    largest.radius = clamp(largest.radius + amount * 8, 3.5, 42);
+    largest.rx = largest.radius * (largest.kind === 'puncture' ? 1.05 : 1.48);
+    largest.ry = largest.radius * (largest.kind === 'puncture' ? .9 : .58);
   }
   section.hole = clamp(section.hole + amount, 0, 1);
+}
+
+function breachDimensions(profile) {
+  const radius = profile.radius ?? 6;
+  return {
+    rx: profile.rx ?? radius * (profile.kind === 'puncture' ? 1.05 : 1.48),
+    ry: profile.ry ?? radius * (profile.kind === 'puncture' ? .9 : .58)
+  };
+}
+
+function breachArea(profile) {
+  const {rx, ry} = breachDimensions(profile);
+  return Math.PI * rx * ry;
 }
 
 function splitBody(hit) {
@@ -305,7 +335,11 @@ function applyTool(point, isInitial, dt = 0) {
     if (tool === 'brace') { hit.body.fatigue = Math.max(0, (hit.body.fatigue ?? 0) - .42); hit.body.strain = Math.max(0, (hit.body.strain ?? 0) - .3); section.bulkheadDamage = Math.max(0, section.bulkheadDamage - .48); }
     section.hole = clamp(section.hole - (tool === 'repair' ? (isInitial ? .40 + .28 * strength : dt * (.44 + .7 * strength)) : tool === 'patch' ? .58 : tool === 'weld' ? (isInitial ? .23 : dt * .34) : tool === 'foam' ? .08 : 0), 0, 1);
     if (section.hole < .015) section.hole = 0;
-    if (section.breachProfiles?.length) for (const profile of section.breachProfiles) profile.radius = clamp(profile.radius - (isInitial ? 4 + strength * 5 : dt * 8), 0, 29);
+    if (section.breachProfiles?.length) for (const profile of section.breachProfiles) {
+      profile.radius = clamp(profile.radius - (isInitial ? 4 + strength * 5 : dt * 8), 0, 42);
+      profile.rx = profile.radius * (profile.kind === 'puncture' ? 1.05 : 1.48);
+      profile.ry = profile.radius * (profile.kind === 'puncture' ? .9 : .58);
+    }
     if (section.hole < .015) section.hole = 0;
     if (isInitial) {
       addParticle(point.x, point.y, 'repair', 13, .6);
@@ -341,17 +375,31 @@ function startScenario() {
 }
 
 function waterLevels(body, index) {
-  const fill = sections[index].water;
+  // Solve the free-surface height from the compartment's conserved fill volume.
+  const fill = clamp(sections[index].water, 0, 1);
   const halfWidth = (boundary(index + 1) - boundary(index)) / 2;
   const slope = clamp(Math.tan(body.angle), -3.7, 3.7);
-  const tilt = slope * halfWidth;
   const bottom = wellBottom(), depth = wellHeight();
-  const spread = Math.abs(tilt) / depth;
-  const threshold = spread <= .5 ? spread : 1 / (4 * spread);
-  let level = (bottom + wellTop) / 2 + (1 - 2 * fill) * Math.max(depth / 2, Math.abs(tilt));
-  if (fill < threshold) level = bottom + Math.abs(tilt) - Math.sqrt(4 * Math.abs(tilt) * depth * fill);
-  else if (fill > 1 - threshold) level = wellTop - Math.abs(tilt) + Math.sqrt(4 * Math.abs(tilt) * depth * (1 - fill));
-  return {left: level + tilt, center: level, right: level - tilt};
+  const tilt = Math.abs(slope * halfWidth);
+  let low = wellTop - tilt, high = bottom + tilt;
+  const areaAt = center => {
+    let weightedDepth = 0;
+    const intervals = 8;
+    for (let sample = 0; sample <= intervals; sample++) {
+      const t = -1 + sample * 2 / intervals;
+      const surface = center - slope * halfWidth * t;
+      const weight = sample === 0 || sample === intervals ? 1 : sample % 2 ? 4 : 2;
+      weightedDepth += clamp((bottom - surface) / depth, 0, 1) * weight;
+    }
+    return weightedDepth / (3 * intervals);
+  };
+  for (let iteration = 0; iteration < 20; iteration++) {
+    const middle = (low + high) / 2;
+    if (areaAt(middle) > fill) low = middle;
+    else high = middle;
+  }
+  const center = (low + high) / 2;
+  return {left: center + slope * halfWidth, center, right: center - slope * halfWidth};
 }
 
 function flowAcrossBulkhead(body, edge, dt) {
@@ -361,15 +409,51 @@ function flowAcrossBulkhead(body, edge, dt) {
   const toRight = leftLevel < rightLevel;
   const donor = toRight ? left : right;
   const receiver = toRight ? right : left;
+  const donorLevel = toRight ? leftLevel : rightLevel;
+  const receiverLevel = toRight ? rightLevel : leftLevel;
   const donorCapacity = capacity(toRight ? edge - 1 : edge);
   const receiverCapacity = capacity(toRight ? edge : edge - 1);
-  const head = Math.min(effectiveCrest(edge), Math.max(leftLevel, rightLevel)) - Math.min(leftLevel, rightLevel);
+  const headDifference = Math.max(0, receiverLevel - donorLevel);
+  const depth = wellHeight();
+  const widthScale = clamp(((boundary(edge) - boundary(edge - 1)) + (boundary(edge + 1) - boundary(edge))) / 120, .65, 1.4);
+  const damage = clamp(Math.max(left.bulkheadDamage ?? 0, right.bulkheadDamage ?? 0), 0, 1);
   spillways[edge] = 0;
-  if (head <= .08 || donor.water <= 0 || receiver.water >= 1) return;
-  const volume = Math.min(donor.water * donorCapacity, (1 - receiver.water) * receiverCapacity, Math.min(.14, Math.pow(head / 17, 1.5) * .023) * dt);
+  spillwaySills[edge] = effectiveCrest(edge);
+  if (headDifference <= .02 || donor.water <= 0 || receiver.water >= 1) return;
+
+  let rate = 0;
+  let displaySill = bulkheadCrest(edge);
+  if (doorsClosed) {
+    const crest = bulkheadCrest(edge);
+    const upstreamDepth = Math.max(0, crest - donorLevel);
+    const downstreamDepth = Math.max(0, crest - receiverLevel);
+    const weirHead = Math.max(0, Math.pow(upstreamDepth, 1.5) - Math.pow(downstreamDepth, 1.5));
+    rate = .04 * weirHead / Math.pow(depth, 1.5) * widthScale;
+
+    if (damage > .01) {
+      const damagedSill = lerp(wellBottom() - 3, crest, damage);
+      const openingHeight = Math.max(1, wellBottom() - 2 - damagedSill);
+      const wetted = clamp((wellBottom() - 2 - donorLevel) / openingHeight, 0, 1);
+      const leakRate = .055 * Math.pow(damage, 1.65) * wetted
+        * Math.sqrt(clamp(headDifference / depth, 0, 1.5)) * widthScale;
+      rate += leakRate;
+      if (leakRate > 0) displaySill = damagedSill;
+    }
+  } else {
+    const openingHeight = 14;
+    const doorTop = wellBottom() - 16;
+    const wetted = clamp((wellBottom() - 2 - donorLevel) / openingHeight, 0, 1);
+    rate = .095 * .72 * wetted * Math.sqrt(clamp(headDifference / depth, 0, 1.5)) * widthScale;
+    displaySill = doorTop;
+  }
+  if (rate <= .00001) return;
+
+  const volume = Math.min(donor.water * donorCapacity, (1 - receiver.water) * receiverCapacity, rate * dt);
+  if (volume <= 0) return;
   donor.water -= volume / donorCapacity;
   receiver.water += volume / receiverCapacity;
-  spillways[edge] = (toRight ? 1 : -1) * clamp(head / 11, .09, 1);
+  spillways[edge] = (toRight ? 1 : -1) * clamp(rate / .045, .05, 1);
+  spillwaySills[edge] = displaySill;
 }
 
 function fullySubmerged(body) {

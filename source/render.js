@@ -410,7 +410,8 @@ function drawCompartments(body) {
     const end = boundary(i + 1);
     const width = end - x;
     if (i === inspected) rect(x + 1,-29,width-2,81,'#e9cf7846');
-    const fill = sections[i].water;
+    const section = sections[i];
+    const fill = section.water;
     rect(x + 1, -28, width - 2, floor + 29, i % 2 ? '#61847810' : '#6e998018');
     if (titanic && i >= 6 && i <= 11) {
       for (const offset of [-.20, .20]) {
@@ -423,27 +424,76 @@ function drawCompartments(body) {
     if (fill > .001) {
       const level = waterLevels(body, i);
       const lx = x + .9, rx = end - .9;
+      const turbulence = clamp(Math.abs(section.stream) * .42 + Math.abs(spillways[i] ?? 0) * .62
+        + Math.abs(spillways[i + 1] ?? 0) * .62, 0, 1.4);
+      const amplitude = .28 + fill * (1 - fill) * 1.15 + turbulence * 1.65;
+      const surfaceAt = t => {
+        const base = lerp(level.left, level.right, t);
+        const swell = Math.sin(t * Math.PI * 3.2 + simTime * (2.1 + turbulence * 2.4) + i * 1.7) * .68
+          + Math.sin(t * Math.PI * 7.1 - simTime * 1.55 + i * 2.4) * .22;
+        return base + swell * amplitude * Math.sin(Math.PI * t);
+      };
       ctx.save();
       ctx.beginPath();
       ctx.rect(lx, wellTop, rx - lx, wellHeight() + 1);
       ctx.clip();
-      pathFill([[lx, level.left], [rx, level.right], [rx, wellBottom() + 150], [lx, wellBottom() + 150]],
-        gradient([[0, '#7acbdad9'], [1, '#258bbbd2']], Math.max(wellTop, Math.min(level.left, level.right)), wellBottom()));
-      line(lx, level.left, rx, level.right, '#bbf5ef', 1.15);
+      ctx.beginPath();
+      ctx.moveTo(lx, surfaceAt(0));
+      for (let sample = 1; sample <= 20; sample++) {
+        const t = sample / 20;
+        ctx.lineTo(lerp(lx, rx, t), surfaceAt(t));
+      }
+      ctx.lineTo(rx, floor + 1);
+      ctx.lineTo(lx, floor + 1);
+      ctx.closePath();
+      ctx.fillStyle = gradient([
+        [0, '#7fd8d0e8'], [.08, '#50b7c9ed'], [.36, '#247f9ce8'], [1, '#103a53f2']
+      ], Math.min(level.left, level.right) - amplitude, floor + 1);
+      ctx.fill();
+
+      ctx.beginPath();
+      for (let sample = 0; sample <= 20; sample++) {
+        const t = sample / 20;
+        if (sample === 0) ctx.moveTo(lx, surfaceAt(t) + 1.1);
+        else ctx.lineTo(lerp(lx, rx, t), surfaceAt(t) + 1.1);
+      }
+      ctx.strokeStyle = '#082f40a8';
+      ctx.lineWidth = 2.1;
+      ctx.stroke();
+      ctx.beginPath();
+      for (let sample = 0; sample <= 20; sample++) {
+        const t = sample / 20;
+        if (sample === 0) ctx.moveTo(lx, surfaceAt(t));
+        else ctx.lineTo(lerp(lx, rx, t), surfaceAt(t));
+      }
+      ctx.strokeStyle = '#c3f5e8d9';
+      ctx.lineWidth = .78 + turbulence * .3;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
+      for (let ripple = 0; ripple < 3; ripple++) {
+        const drift = ((simTime * (.035 + ripple * .012) + i * .17 + ripple * .31) % .55);
+        const start = lx + (rx - lx) * (.08 + drift);
+        const length = Math.min((rx - lx) * (.34 + ripple * .08), 40 + ripple * 9);
+        const endRipple = Math.min(rx - 2, start + length);
+        if (endRipple <= start + 3) continue;
+        ctx.beginPath();
+        for (let point = 0; point <= 7; point++) {
+          const px = lerp(start, endRipple, point / 7);
+          const t = clamp((px - lx) / (rx - lx), 0, 1);
+          const py = surfaceAt(t) + 5 + ripple * 4
+            + Math.sin(point * .86 + simTime * 2 + i + ripple) * (.55 + turbulence * .8);
+          if (point === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = ripple === 0 ? '#b9eee437' : '#8be1e22a';
+        ctx.lineWidth = ripple === 0 ? 1.05 : .72;
+        ctx.stroke();
+      }
       ctx.restore();
     }
-    if (sections[i].stream > 0) {
-      const y = sections[i].breachY;
-      const length = Math.min(13, width * .27);
-      for (let j = 0; j < 4; j++) {
-        const phase = (simTime * 2.8 + j / 4) % 1;
-        const ax = centerOf(i) + phase * length;
-        const ay = y - 5 * Math.sin(phase * Math.PI) + phase * 3;
-        ellipse(ax, ay, 1.1 + sections[i].stream, 1, '#c2f8f1');
-      }
-    }
-    if (sections[i].fire > .02) {
-      const fire = sections[i].fire, flicker = .82 + Math.sin(simTime * 13 + i * 4) * .18;
+    if (section.fire > .02) {
+      const fire = section.fire, flicker = .82 + Math.sin(simTime * 13 + i * 4) * .18;
       for (let f=0;f<3;f++) {
         const fx=centerOf(i)+(f-1)*Math.min(11,width*.19), fy=wellBottom()-9-fire*16-flicker*f*2;
         ellipse(fx,fy,3.8+fire*4,5+fire*7,'#ff76248a',-.16+f*.13);
@@ -457,10 +507,26 @@ function drawCompartments(body) {
     ctx.textAlign = 'start';
   }
   for (let i = body.start + 1; i < body.end; i++) {
-    const x = boundary(i), crest = bulkheadCrest(i), damage=sections[i-1].bulkheadDamage??0;
-    line(x, crest, x, wellBottom(), damage>.35?'#c8805e':'#99b3a5', 2.5-damage*.7);
-    if(damage>.28){line(x-4,crest+10,x+3,crest+20,'#df8a63',.8);line(x+3,crest+20,x-2,crest+34,'#df8a63',.8);}
-    if (!doorsClosed) rect(x-1.45,wellBottom()-9,2.9,5,'#142e3a');
+    const x = boundary(i), crest = bulkheadCrest(i);
+    const damage = clamp(Math.max(sections[i-1].bulkheadDamage ?? 0, sections[i].bulkheadDamage ?? 0), 0, 1);
+    const openingTop = doorsClosed ? lerp(wellBottom() - 3, crest, damage) : wellBottom() - 16;
+    const openingBottom = wellBottom() - 2;
+    const wallColor = damage > .35 ? '#c8805e' : '#99b3a5';
+    const wallWidth = 2.5 - damage * .7;
+    if (doorsClosed && damage < .045) {
+      line(x, crest, x, wellBottom(), wallColor, wallWidth);
+    } else {
+      line(x, crest, x, openingTop, wallColor, wallWidth);
+      line(x, openingBottom, x, wellBottom(), wallColor, wallWidth);
+      rect(x - 1.15, openingTop + .6, 2.3, Math.max(.8, openingBottom - openingTop - 1.2), '#06131a');
+      line(x - 1.8, openingTop, x - 2.2, openingTop + 3, damage > .04 ? '#ce8664' : '#cbbd9d', .8);
+      line(x + 1.8, openingTop, x + 2.1, openingTop + 4, damage > .04 ? '#92674f' : '#cbbd9d', .8);
+      if (!doorsClosed) line(x - 2.9, openingTop + 1.5, x - 2.9, openingBottom - 1, '#a9987a', 1.1);
+    }
+    if (damage > .28) {
+      line(x-4,crest+10,x+3,crest+20,'#df8a63',.8);
+      line(x+3,crest+20,x-2,crest+34,'#df8a63',.8);
+    }
     line(x - 3.5, crest, x + 3.5, crest, '#d8d9ae', 1.9);
     if (titanic) {
       ctx.font = '7px ui-monospace, monospace';
@@ -472,23 +538,36 @@ function drawCompartments(body) {
     const direction = Math.sign(spill);
     const receiver = direction > 0 ? i : i - 1;
     const receivingLevel = waterLevels(body, receiver)[direction > 0 ? 'left' : 'right'];
-    const sill = effectiveCrest(i);
-    const startY = sill - 3 - Math.abs(spill) * 3;
-    const endY = clamp(receivingLevel, sill + 6, wellBottom());
+    const sill = spillwaySills[i] ?? effectiveCrest(i);
+    const amount = Math.abs(spill);
+    const endY = clamp(Math.max(sill + 2, receivingLevel), sill + 2, wellBottom() - 1);
+    const fall = endY - sill;
+    const halfWidth = .7 + amount * 2.8 * (.78 + .22 * Math.sin(simTime * 7 + i));
     ctx.beginPath();
-    ctx.moveTo(x - direction * 7, startY);
-    ctx.quadraticCurveTo(x + direction * 10, startY - 3, x + direction * 11, endY);
-    ctx.strokeStyle = '#5fbedce0';
-    ctx.lineWidth = 2 + Math.abs(spill) * 3.5;
+    ctx.moveTo(x - direction * halfWidth, sill - 1);
+    ctx.quadraticCurveTo(x + direction * halfWidth, sill + 1.5, x + direction * halfWidth * .72, endY);
+    ctx.lineTo(x - direction * halfWidth * .72, endY);
+    ctx.quadraticCurveTo(x - direction * halfWidth, sill + 1.5, x - direction * halfWidth, sill - 1);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(91, 190, 207,' + (.28 + amount * .3) + ')';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(x - direction * .22, sill);
+    ctx.quadraticCurveTo(x + direction * .72, sill + fall * .38, x + direction * .12, endY);
+    ctx.strokeStyle = 'rgba(215, 255, 242,' + (.28 + amount * .52) + ')';
+    ctx.lineWidth = .55 + amount * .9;
     ctx.stroke();
-    ctx.setLineDash([2, 5]);
-    ctx.lineDashOffset = -simTime * 30;
-    ctx.strokeStyle = '#d4ffed';
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.lineDashOffset = 0;
-    ellipse(x + direction * 11, endY - 1, 3.5 + Math.abs(spill) * 3, 1, '#c5f6eda9');
+    if (fall > 4) {
+      for (let drop = 0; drop < 4; drop++) {
+        const phase = ((simTime * (1.45 + amount) + drop * .27 + i * .13) % 1);
+        const dy = sill + 2 + phase * (fall - 2);
+        const dx = x + direction * (halfWidth * .3 + Math.sin(phase * 9 + i) * halfWidth * .36);
+        ellipse(dx, dy, .65 + amount * .72, 1.1 + amount * 1.25, '#d6fff1ad', -.2);
+      }
+    }
+    const foamX = x + direction * 3;
+    ellipse(foamX, endY, 2.2 + amount * 3.2, .8 + amount * 1.1, '#ccf8e874');
+    ellipse(foamX - direction * 2.5, endY + 1.4, 1.8 + amount * 1.6, .65, '#d9fff06a');
   }
   ctx.restore();
   ctx.lineWidth = 2;
@@ -499,27 +578,174 @@ function drawCompartments(body) {
 function drawBreach(i) {
   const section = sections[i];
   if (section.hole < .025) return;
-  const profiles = section.breachProfiles?.length ? section.breachProfiles : [{x:centerOf(i),y:section.breachY,radius:3+section.hole*14,seed:i*17,kind:'tear'}];
+  const profiles = section.breachProfiles?.length ? section.breachProfiles : [{x:centerOf(i),y:section.breachY,radius:8+section.hole*14,seed:i*17,kind:'tear'}];
   for (const profile of profiles) {
     if (profile.radius < 2.5) continue;
-    const points = [], count = 18, rx = profile.radius, ry = profile.radius * (.45 + .18 * Math.sin(profile.seed));
+    const {rx, ry} = breachDimensions(profile);
+    const puncture = profile.kind === 'puncture';
+    const jaggedness = puncture ? .045 : profile.kind === 'blast' ? .19 : .115;
+    const count = puncture ? 22 : 26;
+    const points = [];
     for (let n = 0; n < count; n++) {
       const angle = n * Math.PI * 2 / count;
-      const edge = .69 + .29 * Math.sin(n * 7.31 + profile.seed) ** 2 + (n % 3 === 0 ? .18 : 0);
-      points.push([profile.x + Math.cos(angle) * rx * edge, profile.y + Math.sin(angle) * ry * edge]);
+      const edge = 1 + jaggedness * (Math.sin(n * 7.31 + profile.seed) * .64 + Math.sin(n * 2.19 + profile.seed * .8) * .36);
+      points.push([Math.cos(angle) * rx * edge, Math.sin(angle) * ry * edge]);
     }
-    ctx.beginPath();ctx.moveTo(...points[0]);for(const point of points.slice(1))ctx.lineTo(...point);ctx.closePath();
-    ctx.fillStyle = profile.kind === 'blast' ? '#442921' : '#6a382b';ctx.fill();
-    ctx.lineJoin='miter';ctx.lineWidth=1.5;ctx.strokeStyle='#e49a65';ctx.stroke();
-    const inner = points.map(([px,py],n)=>[profile.x+(px-profile.x)*(.43+.12*Math.sin(n*3+profile.seed)),profile.y+(py-profile.y)*(.43+.12*Math.sin(n*3+profile.seed))]);
-    ctx.beginPath();ctx.moveTo(...inner[0]);for(const point of inner.slice(1))ctx.lineTo(...point);ctx.closePath();
-    ctx.fillStyle='#06121a';ctx.fill();ctx.strokeStyle='#17282a';ctx.lineWidth=.85;ctx.stroke();
-    for (let n=1;n<points.length;n+=3) {
-      const [px,py]=points[n], [qx,qy]=inner[n];
-      line(px,py,qx,qy,n%2?'#f0b879':'#51392e',.9);
+    ctx.save();
+    ctx.translate(profile.x, profile.y);
+    ctx.rotate(profile.angle ?? 0);
+    const halo = ctx.createRadialGradient(0, 0, Math.min(rx, ry) * .22, 0, 0, Math.max(rx, ry) * 1.7);
+    halo.addColorStop(0, '#050a0ed1');
+    halo.addColorStop(.42, '#101a1d9c');
+    halo.addColorStop(1, '#121a1800');
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx * 1.42, ry * 2.05, 0, 0, Math.PI * 2);
+    ctx.fillStyle = halo;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(points[0][0] * 1.18, points[0][1] * 1.18);
+    for (const point of points.slice(1)) ctx.lineTo(point[0] * 1.18, point[1] * 1.18);
+    ctx.closePath();
+    const rim = ctx.createLinearGradient(-rx, -ry, rx, ry);
+    rim.addColorStop(0, '#c99a6b');
+    rim.addColorStop(.25, '#715440');
+    rim.addColorStop(.58, '#3c3830');
+    rim.addColorStop(1, '#9d6d4e');
+    ctx.fillStyle = rim;
+    ctx.fill();
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = puncture ? 1.05 : 1.6;
+    ctx.strokeStyle = '#d0a276';
+    ctx.stroke();
+
+    const inner = points.map(([px, py], n) => {
+      const scale = puncture ? .72 + .025 * Math.sin(n * 2 + profile.seed) : .59 + .075 * Math.sin(n * 2.7 + profile.seed);
+      return [px * scale, py * scale];
+    });
+    ctx.beginPath();
+    ctx.moveTo(inner[0][0], inner[0][1]);
+    for (const point of inner.slice(1)) ctx.lineTo(point[0], point[1]);
+    ctx.closePath();
+    const voidFill = ctx.createRadialGradient(-rx * .12, -ry * .18, 1, 0, 0, Math.max(rx, ry));
+    voidFill.addColorStop(0, '#010407');
+    voidFill.addColorStop(.72, '#071118');
+    voidFill.addColorStop(1, '#101b20');
+    ctx.fillStyle = voidFill;
+    ctx.fill();
+    ctx.strokeStyle = '#111d21';
+    ctx.lineWidth = .9;
+    ctx.stroke();
+
+    if (!puncture) {
+      ctx.beginPath();
+      ctx.moveTo(-rx * .48, -ry * .28);
+      ctx.quadraticCurveTo(-rx * .9, -ry * .86, -rx * 1.13, -ry * .32);
+      ctx.quadraticCurveTo(-rx * 1.03, ry * .04, -rx * .55, ry * .14);
+      ctx.quadraticCurveTo(-rx * .28, ry * .22, -rx * .4, ry * .01);
+      ctx.closePath();
+      ctx.fillStyle = profile.kind === 'blast' ? '#52534c' : '#625644';
+      ctx.fill();
+      ctx.strokeStyle = '#c29b70';
+      ctx.lineWidth = .9;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(rx * .24, ry * .43);
+      ctx.quadraticCurveTo(rx * .7, ry * .86, rx * .99, ry * .35);
+      ctx.strokeStyle = '#d0a778';
+      ctx.lineWidth = 1.05;
+      ctx.stroke();
     }
-    line(profile.x-rx*.82,profile.y-ry*.25,profile.x-rx*.18,profile.y-ry*.46,'#f8cb8c',.75);
-    line(profile.x+rx*.86,profile.y+ry*.19,profile.x+rx*.43,profile.y+ry*.43,'#d58b61',.8);
+
+    for (let n = 1; n < points.length; n += puncture ? 5 : 3) {
+      const outer = points[n], inside = inner[n];
+      line(outer[0] * 1.1, outer[1] * 1.1, inside[0], inside[1],
+        n % 2 ? '#b1865e' : '#36352f', puncture ? .55 : .8);
+    }
+    if (profile.kind === 'blast') {
+      for (let crack = 0; crack < 7; crack++) {
+        const angle = crack * Math.PI * 2 / 7 + profile.seed * .003;
+        const reach = 1.38 + .18 * Math.sin(crack * 8 + profile.seed);
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(angle) * rx * .8, Math.sin(angle) * ry * .8);
+        ctx.lineTo(Math.cos(angle + .08) * rx * reach, Math.sin(angle + .08) * ry * reach);
+        ctx.strokeStyle = '#b385606e';
+        ctx.lineWidth = .75;
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+}
+
+function drawBreachFlow(body, index, opening) {
+  const section = sections[index];
+  const force = clamp(Math.abs(section.stream), 0, 1);
+  if (force < .08 || Math.abs(section.pressure) < .35) return;
+  const point = worldPoint(body, opening.x, opening.y);
+  const surfaceWorld = waterAt(point.x);
+  const cosine = Math.max(.08, Math.cos(body.angle));
+  const localSurface = (surfaceWorld - body.y - (opening.x - midpoint(body)) * Math.sin(body.angle)) / cosine;
+  const {rx, ry} = breachDimensions(opening);
+  if (section.pressure > 0 && cutaway) {
+    const level = waterLevels(body, index).center;
+    const landing = Math.min(wellBottom() - 1, Math.max(opening.y + 3, level));
+    const travel = landing - opening.y;
+    const side = section.side < 0 ? -1 : 1;
+    const reach = 3 + force * 7;
+    const width = .55 + force * 1.15;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(boundary(index), wellTop, boundary(index + 1) - boundary(index), wellHeight() + 1);
+    ctx.clip();
+    ctx.beginPath();
+    ctx.moveTo(opening.x - width, opening.y);
+    ctx.quadraticCurveTo(opening.x + side * reach * .35, opening.y + travel * .48,
+      opening.x + side * reach, landing);
+    ctx.quadraticCurveTo(opening.x + side * reach * .2, landing + width,
+      opening.x + side * reach * .18, landing);
+    ctx.quadraticCurveTo(opening.x - side * reach * .1, opening.y + travel * .38,
+      opening.x + width, opening.y);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(77, 183, 207,' + (.24 + force * .3) + ')';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(opening.x, opening.y + 1);
+    ctx.quadraticCurveTo(opening.x + side * reach * .42, opening.y + travel * .53,
+      opening.x + side * reach * .38, landing - .5);
+    ctx.strokeStyle = '#d5fff0b5';
+    ctx.lineWidth = .55 + force * .8;
+    ctx.stroke();
+    ellipse(opening.x + side * reach * .55, landing, 1.5 + force * 2.8, .7 + force, '#d0fff1a0');
+    ctx.restore();
+  }
+  if (section.pressure > 0 && opening.y > localSurface) {
+    const distance = opening.y - localSurface;
+    const count = Math.min(13, 5 + Math.ceil(force * 8));
+    for (let bubble = 0; bubble < count; bubble++) {
+      const phase = ((simTime * (1.25 + force * .8) + bubble / count + (opening.seed ?? 0) * .001) % 1);
+      const wobble = Math.sin(phase * 13 + simTime * 3.2 + bubble) * rx * .48;
+      const bx = opening.x + wobble;
+      const by = opening.y - phase * distance;
+      const radius = .55 + force * (.45 + .8 * ((bubble % 3) / 2));
+      ctx.beginPath();
+      ctx.arc(bx, by, radius, 0, Math.PI * 2);
+      ctx.fillStyle = '#c9f3e997';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(bx - radius * .22, by - radius * .28, radius * .62, Math.PI * 1.05, Math.PI * 1.8);
+      ctx.strokeStyle = '#f0fff2c9';
+      ctx.lineWidth = .45;
+      ctx.stroke();
+    }
+  } else if (section.pressure < 0) {
+    const side = section.side < 0 ? -1 : 1;
+    for (let drop = 0; drop < 6; drop++) {
+      const phase = ((simTime * (1.8 + force) + drop * .19 + (opening.seed ?? 0) * .002) % 1);
+      const dx = side * (rx * .7 + phase * (4 + force * 8));
+      const dy = ry * .24 + Math.sin(phase * 5 + drop) * 2;
+      ellipse(opening.x + dx, opening.y + dy, .55 + force * .7, .85 + force, '#b8ede2a2', -.25);
+    }
   }
 }
 
@@ -579,13 +805,9 @@ function drawBody(body) {
   ctx.restore();
   for (let i = body.start; i < body.end; i++) {
     const section=sections[i];
-    if(section.hole<.025||section.pressure<=.2)continue;
-    const openings=section.breachProfiles?.length?section.breachProfiles:[{x:centerOf(i),y:section.breachY,radius:3+section.hole*14}];
-    for(const opening of openings){
-      const pulse=.55+.45*Math.sin(simTime*8+opening.x), side=section.side<0?1:-1;
-      line(opening.x,opening.y,opening.x+side*opening.radius*.42,opening.y-opening.radius*(1.8+pulse*1.1),'#79d7edb4',Math.max(.7,opening.radius*.13));
-      line(opening.x+1,opening.y,opening.x+side*opening.radius*.26,opening.y-opening.radius*(1.45+pulse),'#e1fff1',.6);
-    }
+    if(section.hole<.025)continue;
+    const openings=section.breachProfiles?.length?section.breachProfiles:[{x:centerOf(i),y:section.breachY,radius:8+section.hole*14,seed:i*17,kind:'tear'}];
+    for(const opening of openings)drawBreachFlow(body,i,opening);
   }
   for(let i=body.start;i<body.end;i++)if(sections[i].fire>.04){
     const power=sections[i].fire, x=centerOf(i), flicker=.8+Math.sin(simTime*12+i*3)*.2;

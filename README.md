@@ -5,8 +5,9 @@ Un bac à sable naval en 2D, jouable directement dans le navigateur. Choisis un 
 ## Jouer
 
 - Site : ouvrir `index.html` après publication GitHub Pages.
-- Jeu : ouvrir `game/carpathia-v2/`.
-- Version hors ligne : `downloads/Titanic-Abysses-Carpathia-v2.html`.
+- Jeu : ouvrir `game/flooding-v3/`.
+- Version Windows : `downloads/Titanic-Abysses-Flooding-v3.exe`.
+- Version hors ligne : `downloads/Titanic-Abysses-Flooding-v3.html`.
 
 Le jeu ne nécessite aucun compte, serveur ou fichier externe pour fonctionner. La publication est faite avec GitHub Actions et le contenu du dépôt est envoyé comme site statique.
 
@@ -16,7 +17,9 @@ Le jeu ne nécessite aucun compte, serveur ou fichier externe pour fonctionner. 
 - Carpathia affiché directement depuis le modèle fourni : ses détails, ses bossoirs et ses neuf canots visibles sont conservés. Les canots peuvent encore être abaissés pendant l’évacuation.
 - 34 outils regroupés par coque, mer, eau, réparation, systèmes et sauvetage.
 - Vues extérieure, coupe et dessus.
-- Inondation des compartiments, passages au-dessus des cloisons, gîte, rupture de coque, pannes, incendie, pompes, canots et passagers.
+- Inondation par compartiment avec volume conservé, surface d’eau libre qui suit le tangage, débordement au-dessus des cloisons et passage par les portes ou les cloisons endommagées.
+- Brèches rondes ou déchirées selon l’outil, avec bord de tôle arraché et bulles ou projections selon la pression.
+- Gîte, rupture de coque, pannes, incendie, pompes, canots et passagers.
 - Trois affiches en SVG et PNG dans `assets/posters/`.
 
 ## Références
