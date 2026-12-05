@@ -74,10 +74,13 @@ public static class CarpathiaCutout {
                     }
 
                     for (int i = 0; i < count; i++) {
-                        if (visited[i] == 0) continue;
                         int o = i * 4;
                         double db = pixels[o] - blue, dg = pixels[o + 1] - green, dr = pixels[o + 2] - red;
                         double distance = Math.Sqrt(db * db + dg * dg + dr * dr);
+                        if (visited[i] == 0) {
+                            if (distance <= 8) pixels[o + 3] = 0;
+                            continue;
+                        }
                         int alpha = (int)Math.Max(0, Math.Min(255, (distance - 6) * 255 / 28));
                         pixels[o + 3] = (byte)alpha;
                     }
