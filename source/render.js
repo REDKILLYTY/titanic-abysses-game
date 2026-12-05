@@ -6,6 +6,8 @@ function seeded(seed) {
 }
 
 const randomSky = seeded(1912);
+const carpathiaReferenceImage = new Image();
+carpathiaReferenceImage.src = '@@CARPATHIA_IMAGE@@';
 const stars = Array.from({length: 150}, () => [randomSky(), randomSky(), randomSky(), randomSky()]);
 const ripples = Array.from({length: 210}, () => [randomSky(), randomSky(), randomSky(), randomSky()]);
 const seabed = Array.from({length: 43}, (_, i) => [-1440 + i * 69, 3 + randomSky() * 24]);
@@ -21,7 +23,7 @@ fullHull.lineTo(-269, -31);
 fullHull.quadraticCurveTo(-330, -31, -384, -39);
 fullHull.closePath();
 
-const carpathiaHull = new Path2D('M-384 -39 Q-383 -14 -380 18 L-377 36 Q-375 42 -360 43 H316 Q347 43 366 29 Q379 17 382 -5 L384 -38 Q350 -32 310 -30 H-266 Q-329 -31 -384 -39Z');
+const carpathiaHull = new Path2D('M-384 -32 Q-383 -7 -381 18 L-379 24 Q-377 26 -360 26 H312 Q347 26 365 15 Q380 4 383 -13 L384 -32 Q350 -27 310 -27 H-266 Q-329 -28 -384 -32Z');
 const extraHulls = {
   titanic: new Path2D('M-384 -41 Q-382 -20 -357 -12 Q-345 -9 -345 6 L-351 18 Q-343 28 -335 44 Q-329 54 -311 55 H300 Q344 55 363 39 Q374 29 377 10 L384 -43 Q336 -32 267 -31 H-268 Q-331 -31 -384 -41Z'),
   carpathia: carpathiaHull,
@@ -400,14 +402,16 @@ function drawCompartments(body) {
   ctx.clip(outline);
   rect(-HALF, -44, LENGTH, 102, '#10232c');
   const titanic = shipId === 'titanic';
-  for (const y of [-20, -3, 5, 18, 32, 49]) line(-HALF, y, HALF, y, '#5571716a', y === 49 ? 1.5 : .65);
+  const floor = wellBottom();
+  const levels = titanic ? [-20, -3, 5, 18, 32, 49] : [-20, -3, 5, 18, floor - 1];
+  for (const y of levels) line(-HALF, y, HALF, y, '#5571716a', y >= floor - 1 ? 1.5 : .65);
   for (let i = body.start; i < body.end; i++) {
     const x = boundary(i);
     const end = boundary(i + 1);
     const width = end - x;
     if (i === inspected) rect(x + 1,-29,width-2,81,'#e9cf7846');
     const fill = sections[i].water;
-    rect(x + 1, -28, width - 2, 79, i % 2 ? '#61847810' : '#6e998018');
+    rect(x + 1, -28, width - 2, floor + 29, i % 2 ? '#61847810' : '#6e998018');
     if (titanic && i >= 6 && i <= 11) {
       for (const offset of [-.20, .20]) {
         const px = centerOf(i) + width * offset;
@@ -421,10 +425,10 @@ function drawCompartments(body) {
       const lx = x + .9, rx = end - .9;
       ctx.save();
       ctx.beginPath();
-      ctx.rect(lx, wellTop, rx - lx, wellHeight + 1);
+      ctx.rect(lx, wellTop, rx - lx, wellHeight() + 1);
       ctx.clip();
-      pathFill([[lx, level.left], [rx, level.right], [rx, wellBottom + 150], [lx, wellBottom + 150]],
-        gradient([[0, '#7acbdad9'], [1, '#258bbbd2']], Math.max(wellTop, Math.min(level.left, level.right)), wellBottom));
+      pathFill([[lx, level.left], [rx, level.right], [rx, wellBottom() + 150], [lx, wellBottom() + 150]],
+        gradient([[0, '#7acbdad9'], [1, '#258bbbd2']], Math.max(wellTop, Math.min(level.left, level.right)), wellBottom()));
       line(lx, level.left, rx, level.right, '#bbf5ef', 1.15);
       ctx.restore();
     }
@@ -441,7 +445,7 @@ function drawCompartments(body) {
     if (sections[i].fire > .02) {
       const fire = sections[i].fire, flicker = .82 + Math.sin(simTime * 13 + i * 4) * .18;
       for (let f=0;f<3;f++) {
-        const fx=centerOf(i)+(f-1)*Math.min(11,width*.19), fy=wellBottom-9-fire*16-flicker*f*2;
+        const fx=centerOf(i)+(f-1)*Math.min(11,width*.19), fy=wellBottom()-9-fire*16-flicker*f*2;
         ellipse(fx,fy,3.8+fire*4,5+fire*7,'#ff76248a',-.16+f*.13);
         ellipse(fx,fy+2,1.8+fire*2,3+fire*4,'#ffe79ac9',-.16+f*.13);
       }
@@ -454,9 +458,9 @@ function drawCompartments(body) {
   }
   for (let i = body.start + 1; i < body.end; i++) {
     const x = boundary(i), crest = bulkheadCrest(i), damage=sections[i-1].bulkheadDamage??0;
-    line(x, crest, x, wellBottom, damage>.35?'#c8805e':'#99b3a5', 2.5-damage*.7);
+    line(x, crest, x, wellBottom(), damage>.35?'#c8805e':'#99b3a5', 2.5-damage*.7);
     if(damage>.28){line(x-4,crest+10,x+3,crest+20,'#df8a63',.8);line(x+3,crest+20,x-2,crest+34,'#df8a63',.8);}
-    if (!doorsClosed) rect(x-1.45,wellBottom-9,2.9,5,'#142e3a');
+    if (!doorsClosed) rect(x-1.45,wellBottom()-9,2.9,5,'#142e3a');
     line(x - 3.5, crest, x + 3.5, crest, '#d8d9ae', 1.9);
     if (titanic) {
       ctx.font = '7px ui-monospace, monospace';
@@ -470,7 +474,7 @@ function drawCompartments(body) {
     const receivingLevel = waterLevels(body, receiver)[direction > 0 ? 'left' : 'right'];
     const sill = effectiveCrest(i);
     const startY = sill - 3 - Math.abs(spill) * 3;
-    const endY = clamp(receivingLevel, sill + 6, wellBottom);
+    const endY = clamp(receivingLevel, sill + 6, wellBottom());
     ctx.beginPath();
     ctx.moveTo(x - direction * 7, startY);
     ctx.quadraticCurveTo(x + direction * 10, startY - 3, x + direction * 11, endY);
@@ -519,6 +523,28 @@ function drawBreach(i) {
   }
 }
 
+function drawCarpathiaReference(upperOnly = false) {
+  if (!carpathiaReferenceImage.complete || !carpathiaReferenceImage.naturalWidth) return false;
+  const height = LENGTH * carpathiaReferenceImage.naturalHeight / carpathiaReferenceImage.naturalWidth;
+  ctx.save();
+  if (upperOnly) {
+    ctx.beginPath();
+    ctx.rect(-HALF, -250, LENGTH, 218);
+    ctx.clip();
+  }
+  ctx.drawImage(carpathiaReferenceImage, -HALF, -177.6, LENGTH, height);
+  ctx.restore();
+  return true;
+}
+
+function drawCarpathiaMissingBoats(body) {
+  for (const boat of lifeboats) {
+    if (boat.state === 'ready' || boat.x < boundary(body.start) || boat.x >= boundary(body.end)) continue;
+    ctx.fillStyle = '#eee7d9';
+    ctx.fillRect(boat.x - 17.5, boat.y - 6, 35, 12);
+  }
+}
+
 function drawBody(body) {
   ctx.save();
   ctx.translate(body.x, body.y);
@@ -530,11 +556,17 @@ function drawBody(body) {
     ctx.rect(start - (body.start === 0 ? 37 : 0), -270, end - start + (body.start === 0 || body.end === TOTAL ? 37 : 0), 395);
     ctx.clip();
   }
-  drawDeckDetails();
+  const carpathia = shipId === 'carpathia';
+  const useCarpathiaReference = carpathia && carpathiaReferenceImage.complete && carpathiaReferenceImage.naturalWidth > 0;
+  if (!useCarpathiaReference) drawDeckDetails();
   if(shipId==='titanic'||shipId==='olympic'||shipId==='britannic') titanicDetail();
-  drawPropulsion(body);
-  if (cutaway) drawCompartments(body);
+  if (!useCarpathiaReference) drawPropulsion(body);
+  if (cutaway) {
+    drawCompartments(body);
+    if (useCarpathiaReference) drawCarpathiaReference(true);
+  } else if (useCarpathiaReference) drawCarpathiaReference();
   else drawNormalHull();
+  if (useCarpathiaReference) drawCarpathiaMissingBoats(body);
   ctx.save();
   ctx.clip(hullOutline());
   for (let i = body.start; i < body.end; i++) drawBreach(i);

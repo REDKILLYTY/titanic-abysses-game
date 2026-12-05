@@ -1,6 +1,6 @@
 const evacuationLayouts = {
   titanic: {stations: [-186, -156, -126, -95, 82, 112, 142, 172], y: -77.5, seats: 6},
-  carpathia: {stations: [-214, -167, -120, -73, 58, 105, 152, 199, 246, 293], y: -68, seats: 6}
+  carpathia: {stations: [-192, -146, -93, 22, 59, 101, 199, 240, 277], y: -44, seats: 6}
 };
 const passengerCoats = ['#ddb282', '#9bb8a5', '#b7988a', '#94b1c7', '#c6bf96'];
 let lifeboats = [], passengers = [], alarmAt = null;
@@ -26,6 +26,7 @@ function davitPoint(boat, body = deckBody(boat.x)) {
 }
 
 function deckHeight(x) {
+  if (shipId === 'carpathia') return -35 + clamp((Math.abs(x) - 167) * .065, -2, 5);
   const {y} = evacuationLayouts[shipId];
   return y + clamp((Math.abs(x) - 167) * .20, -2, 20);
 }
@@ -167,7 +168,7 @@ function drawLifeboat(boat, point, angle) {
   ctx.translate(point.x, point.y);
   ctx.rotate(angle);
   const carpathia = shipId === 'carpathia';
-  const half = carpathia ? 17 : 11;
+  const half = carpathia ? 18 : 11;
   if (boat.state === 'afloat') {
     line(-half - 4, 1, half + 4, 1, '#a5e2dc7a', .9);
     const stroke = Math.sin(simTime * 3.2 + boat.index) * 4;
@@ -230,6 +231,14 @@ function drawEvacuation() {
     }
     const point = boat.position ?? anchor;
     const angle = boat.state === 'ready' ? body.angle : boat.state === 'afloat' ? Math.sin(simTime * 2.2 + boat.x) * .075 : 0;
-    drawLifeboat(boat, point, angle);
+    if (shipId === 'carpathia' && boat.state === 'ready') {
+      if (boat.party.length) {
+        ctx.font = 'bold 8px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#eaf4a2';
+        ctx.fillText(`${boat.party.length}/${boat.seats}`, point.x, point.y - 13);
+        ctx.textAlign = 'start';
+      }
+    } else drawLifeboat(boat, point, angle);
   }
 }

@@ -21,8 +21,8 @@ const centerOf = index => (boundary(index) + boundary(index + 1)) / 2;
 const boundary = index => joints[index];
 const midpoint = body => (boundary(body.start) + boundary(body.end)) / 2;
 const wellTop = -29;
-const wellBottom = 51;
-const wellHeight = wellBottom - wellTop;
+const wellBottom = () => shipId === 'carpathia' ? 26 : 51;
+const wellHeight = () => wellBottom() - wellTop;
 const bulkheadCrest = index => shipId === 'titanic' ? (index <= 6 || index >= 14 ? -3 : 5) : 1;
 const capacity = index => (boundary(index + 1) - boundary(index)) / 48;
 const tools = [
@@ -86,7 +86,7 @@ function resetSimulation() {
   joints[TOTAL] = HALF;
   sections = Array.from({length: TOTAL}, () => ({water: 0, hole: 0, breachY: 27, breachProfiles: [], stream: 0, pressure: 0, fire: 0, foam: 0, bulkheadDamage: 0}));
   spillways = Array.from({length: TOTAL}, () => 0);
-  bodies = [{start: 0, end: TOTAL, x: 0, y: INITIAL_Y, vy: 0, vx: 0, angle: 0, av: 0}];
+  bodies = [{start: 0, end: TOTAL, x: 0, y: shipId === 'carpathia' ? -1 : INITIAL_Y, vy: 0, vx: 0, angle: 0, av: 0}];
   icebergs = [];
   waves = [];
   particles = [];
@@ -114,6 +114,10 @@ function hullTop(x) {
 }
 
 function hullBottom(x) {
+  if (shipId === 'carpathia') {
+    if (x > 312) return lerp(26, -32, Math.pow((x - 312) / (HALF - 312), 3.15));
+    return 26;
+  }
   if (x > 312) return lerp(54, -36, Math.pow((x - 312) / (HALF - 312), 3.15));
   if (x < -307) return lerp(54, -36, Math.pow((-x - 307) / (HALF - 307), 2.2));
   return 54;
@@ -341,11 +345,12 @@ function waterLevels(body, index) {
   const halfWidth = (boundary(index + 1) - boundary(index)) / 2;
   const slope = clamp(Math.tan(body.angle), -3.7, 3.7);
   const tilt = slope * halfWidth;
-  const spread = Math.abs(tilt) / wellHeight;
+  const bottom = wellBottom(), depth = wellHeight();
+  const spread = Math.abs(tilt) / depth;
   const threshold = spread <= .5 ? spread : 1 / (4 * spread);
-  let level = (wellBottom + wellTop) / 2 + (1 - 2 * fill) * Math.max(wellHeight / 2, Math.abs(tilt));
-  if (fill < threshold) level = wellBottom + Math.abs(tilt) - Math.sqrt(4 * Math.abs(tilt) * wellHeight * fill);
-  else if (fill > 1 - threshold) level = wellTop - Math.abs(tilt) + Math.sqrt(4 * Math.abs(tilt) * wellHeight * (1 - fill));
+  let level = (bottom + wellTop) / 2 + (1 - 2 * fill) * Math.max(depth / 2, Math.abs(tilt));
+  if (fill < threshold) level = bottom + Math.abs(tilt) - Math.sqrt(4 * Math.abs(tilt) * depth * fill);
+  else if (fill > 1 - threshold) level = wellTop - Math.abs(tilt) + Math.sqrt(4 * Math.abs(tilt) * depth * (1 - fill));
   return {left: level + tilt, center: level, right: level - tilt};
 }
 

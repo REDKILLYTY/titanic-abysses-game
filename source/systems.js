@@ -70,7 +70,7 @@ function resetSystems() {
 }
 
 const compartmentNumber = index => shipId === 'titanic' ? TOTAL - index : index + 1;
-const effectiveCrest = edge => doorsClosed ? bulkheadCrest(edge) - (sections[edge - 1]?.bulkheadDamage ?? 0) * 25 : wellBottom - 8;
+const effectiveCrest = edge => doorsClosed ? bulkheadCrest(edge) - (sections[edge - 1]?.bulkheadDamage ?? 0) * 25 : wellBottom() - 8;
 const lightsWorking = () => lampsOn && generatorOK;
 
 function inspectSection(index) {
