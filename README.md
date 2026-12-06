@@ -1,4 +1,4 @@
-# Titanic · Abysses
+# ABYSS — simulation navale
 
 Un bac à sable naval en 2D, jouable directement dans le navigateur. Choisis un paquebot, observe ses compartiments et expérimente avec les brèches, les pompes, les cloisons étanches, la météo, les systèmes du navire et l’évacuation.
 
@@ -23,8 +23,9 @@ Le jeu ne nécessite aucun compte, serveur ou fichier externe pour fonctionner. 
 - Perforations et déchirures de tailles différentes selon l’outil; les ouvertures montrent la mer à travers la coque, avec rebords de tôle rabattus.
 - Musique originale en mineur qui démarre quand le naufrage devient critique; le son peut être coupé. Cloche et corne de brume synthétisées sans fichier externe.
 - Gîte, rupture de coque, pannes, incendie, pompes, canots et passagers.
-- Logo illustré Abysses en PNG transparent et en ICO dans `assets/brand/`, ainsi qu’une affiche promotionnelle HD dans `assets/posters/affiche-pub-abysses.png`.
-- Trois affiches complémentaires en SVG et PNG dans `assets/posters/`.
+- Logo ABYSS corrigé en PNG transparent et en ICO dans `assets/brand/`.
+- Affiche promotionnelle HD dans `assets/posters/affiche-pub-abyss.png`, composée de captures réelles de la simulation.
+- Captures réelles du naufrage, de la vue extérieure et de la vue du dessus dans `assets/captures/`.
 
 ## Références
 
